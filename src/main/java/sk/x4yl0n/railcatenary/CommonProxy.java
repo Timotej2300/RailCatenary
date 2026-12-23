@@ -18,6 +18,8 @@ public class CommonProxy {
 
     public void openComputer(int x, int y, int z) {}
 
+    public void openArm(int x, int y, int z) {}
+
     public void computerReply(String path, String content, String info) {}
 
     public void consoleStatus(String text) {}

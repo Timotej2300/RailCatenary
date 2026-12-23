@@ -1,11 +1,11 @@
-# RailCatenary CZ/SK 0.0.11-ALPHA
+# RailCatenary CZ/SK 0.0.12-ALPHA
 Autor: **X4yl0n** · Minecraft 1.7.10, Forge 10.13.4.1614
 
 ## Zostavenie
 Potrebuješ internet a JDK 25 na spustenie Gradle (mod sa kompiluje pre Javu 8).
 
-    Windows:     set VERSION=0.0.11-ALPHA && gradlew.bat build
-    Linux/macOS: VERSION=0.0.11-ALPHA ./gradlew build
+    Windows:     set VERSION=0.0.12-ALPHA && gradlew.bat build
+    Linux/macOS: VERSION=0.0.12-ALPHA ./gradlew build
 
 Výsledok je v `build/libs/` (do hry daj jar bez prípony -dev/-sources). Spustenie vo vývoji: `./gradlew runClient`.
 Bez lokálnej inštalácie: nahraj priečinok na GitHub, workflow `build` vytvorí jar.
@@ -49,6 +49,11 @@ ComputerCraft: v `config/railcatenary.cfg` zapni `computercraft.enabled`; pult j
 ## Neurobené
 TrainCraft integrácia, priama OpenComputers integrácia, výber písma tabúľ, textúry vo vyššej kvalite,
 Studio mapa rozvodní, spustené nasadenie Studia na internet.
+
+## Bonder, displeje a konzola
+Bonderom klikni na počítač a potom na tabuľu. Tabule rovnakého typu vedľa seba tvoria jeden displej (max 8 x 6).
+V počítači: `print(rc.train("605", "Bratislava", "14:10", "2", "5", ""))`, zrušenie `rc.untrain("605")`.
+Nastaviteľná konzola: polož na bok stožiara, pravý klik otvorí nastavenie.
 
 ## Nové 3 fázy
 1. Kód hotový: modely stožiarov, portály, napínanie, nastavenie vodičov.

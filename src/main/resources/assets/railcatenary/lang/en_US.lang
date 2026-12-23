@@ -13,3 +13,5 @@ tile.railcatenary.board_double.name=Double-sided Board
 tile.railcatenary.board_departures.name=Departure Board
 tile.railcatenary.tensioner.name=Tensioning Device
 tile.railcatenary.speaker.name=Station Speaker
+tile.railcatenary.arm.name=Adjustable Cantilever
+item.railcatenary.linker.name=Screen Linker

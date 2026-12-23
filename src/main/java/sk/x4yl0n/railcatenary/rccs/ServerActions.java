@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.world.World;
 
@@ -22,9 +23,11 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import sk.x4yl0n.railcatenary.RailCatenary;
+import sk.x4yl0n.railcatenary.arm.TileArm;
 import sk.x4yl0n.railcatenary.computer.ComputerActions;
 import sk.x4yl0n.railcatenary.core.AnnouncementLibrary;
 import sk.x4yl0n.railcatenary.net.PacketAction;
+import sk.x4yl0n.railcatenary.net.PacketArm;
 import sk.x4yl0n.railcatenary.net.PacketAudio;
 import sk.x4yl0n.railcatenary.net.PacketComputer;
 import sk.x4yl0n.railcatenary.net.PacketStatus;
@@ -64,7 +67,19 @@ public class ServerActions {
         Request r;
         while ((r = QUEUE.poll()) != null) {
             if (r.action instanceof PacketAction) handle(r.player, (PacketAction) r.action);
+            else if (r.action instanceof PacketArm) adjust(r.player, (PacketArm) r.action);
             else ComputerActions.handle(r.player, (PacketComputer) r.action);
+        }
+    }
+
+    private static void adjust(EntityPlayerMP p, PacketArm m) {
+        if (!p.worldObj.blockExists(m.x, m.y, m.z) || p.getDistanceSq(m.x + 0.5, m.y + 0.5, m.z + 0.5) > 64
+            || !p.canPlayerEdit(m.x, m.y, m.z, 1, p.getHeldItem())) return;
+        TileEntity tile = p.worldObj.getTileEntity(m.x, m.y, m.z);
+        if (tile instanceof TileArm) {
+            ((TileArm) tile).set(m.length, m.height, m.stagger, m.holder);
+            tile.markDirty();
+            p.worldObj.markBlockForUpdate(m.x, m.y, m.z);
         }
     }
 

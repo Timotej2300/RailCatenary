@@ -17,7 +17,7 @@ public class TileBoard extends TileEntity {
     /** Iba na klientovi. */
     public List<String> rows = new ArrayList<String>();
 
-    public int background = 0x08224A, text = 0xFFD23F;
+    public int background = 0x0A3FB4, text = 0xFFFFFF;
     public String title = "";
     /** Cas poslednej zmeny na klientovi, pre animaciu. */
     public long changed;
@@ -52,9 +52,9 @@ public class TileBoard extends TileEntity {
         int n = 0;
         for (String[] r : all) {
             if (n == limit) break;
-            String line = r[2] + "  " + r[0] + "  " + r[1] + "  " + r[3] + (r[4].length() > 0 ? "  +" + r[4] : "")
-                + (r[5].length() > 0 ? "  " + r[5] : "");
-            nbt.setString("r" + n++, line);
+            StringBuilder line = new StringBuilder(r[0]);
+            for (int i = 1; i < r.length; i++) line.append('\t').append(r[i]);
+            nbt.setString("r" + n++, line.toString());
         }
         return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, nbt);
     }
@@ -74,6 +74,6 @@ public class TileBoard extends TileEntity {
 
     @Override
     public AxisAlignedBB getRenderBoundingBox() {
-        return AxisAlignedBB.getBoundingBox(xCoord - 2, yCoord - 2, zCoord - 2, xCoord + 3, yCoord + 2, zCoord + 3);
+        return AxisAlignedBB.getBoundingBox(xCoord - 8, yCoord - 6, zCoord - 8, xCoord + 9, yCoord + 1, zCoord + 9);
     }
 }

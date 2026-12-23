@@ -19,11 +19,14 @@ import sk.x4yl0n.railcatenary.block.BlockCatenary;
 import sk.x4yl0n.railcatenary.command.CommandRc;
 import sk.x4yl0n.railcatenary.compat.ComputerCraftCompat;
 import sk.x4yl0n.railcatenary.core.AnnouncementLibrary;
+import sk.x4yl0n.railcatenary.arm.BlockArm;
+import sk.x4yl0n.railcatenary.arm.TileArm;
 import sk.x4yl0n.railcatenary.block.BlockCantilever;
 import sk.x4yl0n.railcatenary.board.BlockBoard;
 import sk.x4yl0n.railcatenary.board.TileBoard;
 import sk.x4yl0n.railcatenary.computer.BlockComputer;
 import sk.x4yl0n.railcatenary.item.ItemBlueprint;
+import sk.x4yl0n.railcatenary.item.ItemLinker;
 import sk.x4yl0n.railcatenary.item.ItemWireTool;
 import sk.x4yl0n.railcatenary.rccs.BlockConsole;
 import sk.x4yl0n.railcatenary.rccs.BlockSpeaker;
@@ -53,7 +56,8 @@ public class RailCatenary {
     };
 
     public static Item wireTool;
-    public static Block mastConcrete, mastSteel, mastLattice, connector, cantilever, console, computer, tensioner, speaker;
+    public static Block mastConcrete, mastSteel, mastLattice, connector, cantilever, console, computer, tensioner, speaker, arm;
+    public static Item linker;
     public static Item blueprint;
     public static AnnouncementLibrary announcements;
     public static File sounds, projects;
@@ -78,9 +82,9 @@ public class RailCatenary {
 
         computer = new BlockComputer();
         GameRegistry.registerBlock(computer, "computer");
-        GameRegistry.registerBlock(new BlockBoard("board_small", 3, false, 1.5F), "board_small");
-        GameRegistry.registerBlock(new BlockBoard("board_double", 3, true, 2.0F), "board_double");
-        GameRegistry.registerBlock(new BlockBoard("board_departures", 12, false, 3.0F), "board_departures");
+        GameRegistry.registerBlock(new BlockBoard("board_small", 3, false), "board_small");
+        GameRegistry.registerBlock(new BlockBoard("board_double", 3, true), "board_double");
+        GameRegistry.registerBlock(new BlockBoard("board_departures", 40, false), "board_departures");
         GameRegistry.registerTileEntity(TileBoard.class, MODID + ":board");
 
         speaker = new BlockSpeaker();
@@ -90,6 +94,11 @@ public class RailCatenary {
         computerCraft = config.getBoolean("enabled", "computercraft", false,
             "Kazdy CC pocitac pri pulte moze ovladat RCCS.");
         config.save();
+
+        arm = register(new BlockArm());
+        GameRegistry.registerTileEntity(TileArm.class, MODID + ":arm");
+        linker = new ItemLinker();
+        GameRegistry.registerItem(linker, "linker");
 
         File folder = new File(event.getModConfigurationDirectory(), "RailCatenary/Hlasenia");
         folder.mkdirs();

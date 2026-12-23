@@ -5,9 +5,9 @@ import java.util.List;
 
 /** Geometria zostav. Bloky su relativne k prvemu volnemu bloku pod stoziarom. */
 public final class Blueprint {
-    public enum Type { CANTILEVER, PORTAL, TENSION }
+    public enum Type { CANTILEVER, PORTAL, TENSION, ADJUSTABLE }
 
-    public enum Part { MAST, BEAM, CONNECTOR, TENSIONER }
+    public enum Part { MAST, BEAM, CONNECTOR, TENSIONER, ARM }
 
     public static final class Piece {
         public final int x, y, z, meta;
@@ -34,6 +34,8 @@ public final class Blueprint {
             for (int i = 1; i <= 8; i++) out.add(at(d, i, 5, Part.BEAM, beamMeta));
             out.add(at(d, 3, 4, Part.CONNECTOR, 0));
             out.add(at(d, 6, 4, Part.CONNECTOR, 0));
+        } else if (type == Type.ADJUSTABLE) {
+            out.add(at(d, 1, 3, Part.ARM, dir & 3));
         } else {
             out.add(at(d, 1, 5, Part.TENSIONER, 0));
         }

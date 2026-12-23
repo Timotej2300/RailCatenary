@@ -28,7 +28,7 @@ public final class LuaRunner {
         String call(String function, String[] args);
     }
 
-    private static final String[] FUNCTIONS = { "announce", "device", "devices", "setTrain", "removeTrain", "import" };
+    private static final String[] FUNCTIONS = { "announce", "device", "devices", "setTrain", "removeTrain", "import", "train", "untrain" };
 
     private static final class Timeout extends Error {
         private static final long serialVersionUID = 1L;

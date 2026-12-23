@@ -38,6 +38,20 @@ public class CoreTests {
             }
         }
 
+        final int[] shape = { 4, 2 };
+        for (int right = 0; right < 4; right++) {
+            for (int down = 0; down < 2; down++) {
+                final int r0 = right, d0 = down;
+                int[] s = Screen.size(new Screen.Cells() {
+                    public boolean has(int dr, int dd) {
+                        return r0 + dr >= 0 && r0 + dr < shape[0] && d0 + dd >= 0 && d0 + dd < shape[1];
+                    }
+                });
+                check(right == 0 && down == 0 ? s != null && s[0] == 4 && s[1] == 2 : s == null, "screen");
+            }
+        }
+        check(Arm.top(3, 3, 4)[0] == 2.5 && Arm.top(3, 3, 4)[1] == 2 && Arm.contact(0, 2, 5)[2] == 1.5, "arm");
+
         PowerDevice q = new PowerDevice("Q1", PowerDevice.Kind.BREAKER, null);
         PowerDevice d = new PowerDevice("QS1", PowerDevice.Kind.DISCONNECTOR, q);
         check(d.close() == null && q.close() == null, "sequence");

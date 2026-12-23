@@ -45,6 +45,12 @@ public final class ComputerActions {
             new PacketComputer(PacketComputer.REPLY, x, y, z, path, content, files + "\n" + output), p);
     }
 
+    /** ID displeja sparovaneho s pocitacom. */
+    public static String screenId(int x, int y, int z) {
+        return "pc" + Integer.toHexString(x & 0xFFFFF) + "-" + Integer.toHexString(y) + "-"
+            + Integer.toHexString(z & 0xFFFFF);
+    }
+
     private static String run(final World w, final int x, final int y, final int z, String source,
         final ComputerFiles disk) {
         return LuaRunner.run(source, host(w, x, y, z, disk));
@@ -80,6 +86,15 @@ public final class ComputerActions {
                     if (error != null) return error;
                     b.changed(w, a[0]);
                     return "OK";
+                }
+                if (function.equals("train") && a.length >= 3) {
+                    String[] full = new String[a.length + 1];
+                    full[0] = screenId(x, y, z);
+                    System.arraycopy(a, 0, full, 1, a.length);
+                    return call("setTrain", full);
+                }
+                if (function.equals("untrain") && a.length == 1) {
+                    return call("removeTrain", new String[] { screenId(x, y, z), a[0] });
                 }
                 if (function.equals("removeTrain") && a.length == 2) {
                     BoardData b = BoardData.get(w);

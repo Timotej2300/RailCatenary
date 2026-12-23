@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
 
 import sk.x4yl0n.railcatenary.CommonProxy;
+import sk.x4yl0n.railcatenary.arm.TileArm;
 import sk.x4yl0n.railcatenary.block.BlockCatenary;
 import sk.x4yl0n.railcatenary.board.TileBoard;
 import sk.x4yl0n.railcatenary.core.Wire;
@@ -22,6 +23,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerBlockHandler(new CatenaryRenderer(BlockCatenary.renderId));
         MinecraftForge.EVENT_BUS.register(renderer);
         ClientRegistry.bindTileEntitySpecialRenderer(TileBoard.class, new BoardRenderer());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileArm.class, new ArmRenderer());
     }
 
     @Override
@@ -50,6 +52,11 @@ public class ClientProxy extends CommonProxy {
     public void consoleStatus(String text) {
         if (text.startsWith("D\n")) GuiDiagram.data = text.substring(2);
         else GuiConsole.status = text;
+    }
+
+    @Override
+    public void openArm(int x, int y, int z) {
+        Minecraft.getMinecraft().displayGuiScreen(new GuiArm(x, y, z));
     }
 
     @Override

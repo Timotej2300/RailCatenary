@@ -15,18 +15,15 @@ public class BlockBoard extends BlockContainer {
 
     public final int rows;
     public final boolean doubleSided;
-    public final float panelWidth;
 
-    public BlockBoard(String id, int rows, boolean doubleSided, float panelWidth) {
+    public BlockBoard(String id, int rows, boolean doubleSided) {
         super(Material.iron);
         this.rows = rows;
         this.doubleSided = doubleSided;
-        this.panelWidth = panelWidth;
         setBlockName(RailCatenary.MODID + "." + id);
-        setBlockTextureName(RailCatenary.MODID + ":mast_steel");
+        setBlockTextureName(RailCatenary.MODID + ":board");
         setHardness(2.0F);
         setCreativeTab(RailCatenary.TAB);
-        setBlockBounds(0.4F, 0.4F, 0.4F, 0.6F, 1F, 0.6F);
     }
 
     @Override
@@ -38,15 +35,5 @@ public class BlockBoard extends BlockContainer {
     public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase placer, ItemStack stack) {
         int look = MathHelper.floor_double(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
         world.setBlockMetadataWithNotify(x, y, z, (look + 2) & 3, 2);
-    }
-
-    @Override
-    public boolean isOpaqueCube() {
-        return false;
-    }
-
-    @Override
-    public boolean renderAsNormalBlock() {
-        return false;
     }
 }

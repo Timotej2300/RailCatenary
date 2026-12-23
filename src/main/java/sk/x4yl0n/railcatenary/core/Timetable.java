@@ -31,7 +31,7 @@ public final class Timetable {
 
     public String[] design(String station) {
         String[] d = designs.get(station);
-        return d != null ? d : new String[] { "08224A", "FFD23F", "" };
+        return d != null ? d : new String[] { "0A3FB4", "FFFFFF", "" };
     }
 
     public List<String> designed() { return new ArrayList<String>(designs.keySet()); }

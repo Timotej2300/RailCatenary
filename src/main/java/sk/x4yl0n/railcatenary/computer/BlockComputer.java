@@ -20,6 +20,8 @@ public class BlockComputer extends Block {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
         float hitY, float hitZ) {
+        // bonder ma prednost pred otvorenim obrazovky
+        if (player.getHeldItem() != null && player.getHeldItem().getItem() == RailCatenary.linker) return false;
         if (world.isRemote) RailCatenary.proxy.openComputer(x, y, z);
         return true;
     }

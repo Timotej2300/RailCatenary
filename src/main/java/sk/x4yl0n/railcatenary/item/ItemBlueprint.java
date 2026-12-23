@@ -17,7 +17,7 @@ import sk.x4yl0n.railcatenary.core.Blueprint;
 /** Shift + pravy klik do vzduchu meni zostavu; klik na vrch bloku stavia (iba kreativ). */
 public class ItemBlueprint extends Item {
 
-    private static final String[] NAMES = { "Stožiar s konzolou", "Portál", "Napínací stožiar" };
+    private static final String[] NAMES = { "Stožiar s konzolou", "Portál", "Napínací stožiar", "Stožiar s nastaviteľnou konzolou" };
 
     public ItemBlueprint() {
         setUnlocalizedName(RailCatenary.MODID + ".blueprint");
@@ -72,6 +72,8 @@ public class ItemBlueprint extends Item {
                 return RailCatenary.cantilever;
             case CONNECTOR:
                 return RailCatenary.connector;
+            case ARM:
+                return RailCatenary.arm;
             default:
                 return RailCatenary.tensioner;
         }
