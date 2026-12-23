@@ -4,16 +4,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VERSION: 0.0.10-ALPHA
+      VERSION: 0.0.11-ALPHA
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: |
             8
             25
-      - run: git clone -q --depth 1 https://github.com/luaj/luaj /tmp/luaj
+      - run: git clone -q --depth 1 --branch v3.0.1 https://github.com/luaj/luaj /tmp/luaj
       - run: JAVA_HOME="$JAVA_HOME_8_X64" LANG=C.UTF-8 LUAJ=/tmp/luaj sh test-core.sh
       - run: cd studio && python3 test_studio.py && node test_rccs.js
       - run: chmod +x gradlew && ./gradlew build

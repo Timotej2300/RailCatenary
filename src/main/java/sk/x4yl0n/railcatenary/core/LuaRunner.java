@@ -8,12 +8,13 @@ import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.Varargs;
 import org.luaj.vm2.compiler.LuaC;
 import org.luaj.vm2.lib.DebugLib;
+import org.luaj.vm2.lib.PackageLib;
+import org.luaj.vm2.lib.StringLib;
 import org.luaj.vm2.lib.TableLib;
 import org.luaj.vm2.lib.VarArgFunction;
 import org.luaj.vm2.lib.ZeroArgFunction;
 import org.luaj.vm2.lib.jse.JseBaseLib;
 import org.luaj.vm2.lib.jse.JseMathLib;
-import org.luaj.vm2.lib.jse.JseStringLib;
 
 /**
  * Spusti program v izolovanom prostredi: bez io, os, package, luajava a korutin, s limitom instrukcii.
@@ -38,13 +39,17 @@ public final class LuaRunner {
         try {
             Globals g = new Globals();
             g.load(new JseBaseLib());
+            // LuaJ 3.0.1: ostatne kniznice sa zapisuju do package.loaded; global sa hned nizsie odstrani
+            g.load(new PackageLib());
             g.load(new TableLib());
-            g.load(new JseStringLib());
+            g.load(new StringLib());
             g.load(new JseMathLib());
+            g.load(new DebugLib());
+            LuaValue sethook = g.get("debug").get("sethook");
             LoadState.install(g);
             LuaC.install(g);
             for (String name : new String[] { "dofile", "loadfile", "load", "loadstring", "require",
-                "collectgarbage", "package" }) {
+                "collectgarbage", "package", "getmetatable", "debug" }) {
                 g.set(name, LuaValue.NIL);
             }
             g.get("string").set("dump", LuaValue.NIL);
@@ -76,9 +81,6 @@ public final class LuaRunner {
             g.set("rc", rc);
             LuaValue chunk = g.load(source, "program");
 
-            g.load(new DebugLib());
-            LuaValue sethook = g.get("debug").get("sethook");
-            g.set("debug", LuaValue.NIL);
             LuaValue stop = new ZeroArgFunction() {
                 @Override
                 public LuaValue call() {
