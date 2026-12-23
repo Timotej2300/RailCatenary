@@ -1,0 +1,15 @@
+itemGroup.railcatenary=RailCatenary CZ/SK
+item.railcatenary.wire_tool.name=Nástroj na vodiče
+tile.railcatenary.mast_concrete.name=Betónový stožiar
+tile.railcatenary.mast_steel.name=Oceľový stožiar
+tile.railcatenary.mast_lattice.name=Priehradový stožiar
+tile.railcatenary.connector.name=Izolátor s konektorom
+tile.railcatenary.cantilever.name=Konzola
+tile.railcatenary.rccs_console.name=Pult RCCS
+item.railcatenary.blueprint.name=Blueprint stožiara
+tile.railcatenary.computer.name=Počítač RailCatenary
+tile.railcatenary.board_small.name=Malá tabuľa
+tile.railcatenary.board_double.name=Obojstranná tabuľa
+tile.railcatenary.board_departures.name=Odchodová tabuľa
+tile.railcatenary.tensioner.name=Napínacie zariadenie
+tile.railcatenary.speaker.name=Staničný reproduktor

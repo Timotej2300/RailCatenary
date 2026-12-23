@@ -1,0 +1,14 @@
+services:
+  studio:
+    build: .
+    restart: unless-stopped
+    volumes: ["data:/data"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN:?nastav DOMAIN} --to studio:8080
+    volumes: ["caddy:/data"]
+volumes:
+  data:
+  caddy:

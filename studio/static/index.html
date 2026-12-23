@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RailCatenary Studio</title>
+<style>
+:root{color-scheme:light dark}body{font:15px system-ui,sans-serif;max-width:900px;margin:auto;padding:12px}
+input,button,select,textarea{font:inherit;margin:2px;padding:5px}textarea{width:100%;box-sizing:border-box;font-family:monospace}
+canvas{border:1px solid;max-width:100%}td input{width:90px}
+#board{background:#08224a;color:#ffd23f;font-family:monospace;padding:10px;white-space:pre;overflow-x:auto}
+.code{position:relative}
+.code pre,.code textarea{font:14px/1.4 monospace;margin:0;padding:6px;border:1px solid #888;white-space:pre;tab-size:2}
+.code pre{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.code textarea{position:relative;background:transparent;color:transparent;caret-color:CanvasText;overflow:auto;resize:none}
+.k{color:#a04fd0;font-weight:bold}.s{color:#2a8c4a}.c{color:#888}.n{color:#c46a1a}
+</style></head><body>
+<h1>RailCatenary Studio</h1>
+<div id="auth"><input id="user" placeholder="Meno"><input id="pass" type="password" placeholder="Heslo">
+<button id="login">Prihlásiť</button><button id="register">Registrovať</button></div>
+<p id="msg"></p>
+<div id="app" hidden>
+<select id="list"></select><button id="load">Otvoriť</button>
+<input id="name" placeholder="nazov_projektu"><button id="save">Uložiť</button><button id="export">Export .rcproj</button>
+<h2>Trakčné vedenie (pohľad zhora)</h2>
+<select id="tool"><option value="mast">Pridať stožiar</option><option value="wire">Spojiť dva stožiare</option><option value="del">Zmazať stožiar</option></select>
+<select id="dir"><option value="0">Konzola na juh</option><option value="1">na západ</option><option value="2">na sever</option><option value="3">na východ</option></select>
+<select id="type"><option value="0">Dvojitý trolejový</option><option value="1">Jednoduchý</option><option value="2">Prepojovací (max 16)</option><option value="3">Napájací (max 48)</option></select>
+<br><canvas id="map" width="768" height="384"></canvas>
+<h2>Odchody</h2>
+<table id="rows"></table><button id="add">Pridať vlak</button>
+<p>Vzhľad: <input id="st" placeholder="stanica"> <input id="bg" type="color" value="#08224a">
+<input id="fg" type="color" value="#ffd23f"> <input id="title" placeholder="nadpis" maxlength="40"></p>
+<div id="board"></div>
+<h2>Zariadenia RCCS</h2><textarea id="devices" rows="4" placeholder="add Q1 breaker&#10;add QS1 disconnector Q1"></textarea>
+<div id="preview" style="display:flex;gap:16px;border-top:3px solid;padding-top:8px;overflow-x:auto"></div>
+<h2>Lua program (main.lua)</h2><div class="code"><pre id="hl"></pre><textarea id="lua" rows="12" spellcheck="false" wrap="off"></textarea></div>
+<div id="syntax"></div>
+<h2>Hlásenia</h2><input id="train" placeholder="číslo vlaku"><input id="file" type="file" accept=".ogg">
+<div id="sounds"></div>
+</div>
+<script src="/luaparse.js"></script><script src="/rccs.js"></script><script src="/app.js"></script></body></html>

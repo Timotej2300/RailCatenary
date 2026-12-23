@@ -1,0 +1,15 @@
+itemGroup.railcatenary=RailCatenary CZ/SK
+item.railcatenary.wire_tool.name=Wire Tool
+tile.railcatenary.mast_concrete.name=Concrete Mast
+tile.railcatenary.mast_steel.name=Steel Mast
+tile.railcatenary.mast_lattice.name=Lattice Mast
+tile.railcatenary.connector.name=Insulator Connector
+tile.railcatenary.cantilever.name=Catenary Cantilever
+tile.railcatenary.rccs_console.name=RCCS Console
+item.railcatenary.blueprint.name=Mast Blueprint
+tile.railcatenary.computer.name=Computer
+tile.railcatenary.board_small.name=Small Board
+tile.railcatenary.board_double.name=Double-sided Board
+tile.railcatenary.board_departures.name=Departure Board
+tile.railcatenary.tensioner.name=Tensioning Device
+tile.railcatenary.speaker.name=Station Speaker

@@ -1,0 +1,23 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: 0.0.10-ALPHA
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            25
+      - run: git clone -q --depth 1 https://github.com/luaj/luaj /tmp/luaj
+      - run: JAVA_HOME="$JAVA_HOME_8_X64" LANG=C.UTF-8 LUAJ=/tmp/luaj sh test-core.sh
+      - run: cd studio && python3 test_studio.py && node test_rccs.js
+      - run: chmod +x gradlew && ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RailCatenary-jar
+          path: build/libs/*.jar

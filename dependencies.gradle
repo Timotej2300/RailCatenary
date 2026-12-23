@@ -1,0 +1,2 @@
+// Volitelne integracie (TrainCraft, CC, OC) sa sem doplnia neskor.
+dependencies { shadowImplementation("org.luaj:luaj-jse:3.0.1") }
