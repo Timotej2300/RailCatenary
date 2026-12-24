@@ -36,10 +36,11 @@ public class WireSavedData extends WorldSavedData {
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound t = list.getCompoundTagAt(i);
             int[] p = t.getIntArray("p");
+            boolean old = !t.hasKey("v"); // vodice pred 0.0.13 dostanu novu ciernu a hrubku
             if (p.length == 6) {
                 network.add(new Wire(p[0], p[1], p[2], p[3], p[4], p[5], WireType.byIndex(t.getByte("t")),
-                    t.hasKey("s") ? t.getDouble("s") : -1, t.hasKey("c") ? t.getInteger("c") : -1,
-                    t.hasKey("w") ? t.getFloat("w") : -1));
+                    t.hasKey("s") ? t.getDouble("s") : -1, !old && t.hasKey("c") ? t.getInteger("c") : -1,
+                    !old && t.hasKey("w") ? t.getFloat("w") : -1));
             }
         }
     }
@@ -51,6 +52,7 @@ public class WireSavedData extends WorldSavedData {
             NBTTagCompound t = new NBTTagCompound();
             t.setIntArray("p", new int[] { w.x1, w.y1, w.z1, w.x2, w.y2, w.z2 });
             t.setByte("t", (byte) w.type.ordinal());
+            t.setByte("v", (byte) 2);
             t.setDouble("s", w.sag);
             t.setInteger("c", w.color);
             t.setFloat("w", w.width);

@@ -1,5 +1,6 @@
 package sk.x4yl0n.railcatenary.client;
 
+import net.minecraft.block.Block;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
@@ -7,77 +8,100 @@ import net.minecraft.tileentity.TileEntity;
 import org.lwjgl.opengl.GL11;
 
 import sk.x4yl0n.railcatenary.arm.TileArm;
+import sk.x4yl0n.railcatenary.block.BlockCatenary;
 import sk.x4yl0n.railcatenary.core.Arm;
+import sk.x4yl0n.railcatenary.core.ArmSettings;
 
-/** Rurky konzoly, izolatory a drziak trolejoveho drotu. */
+/** Rurky konzoly, objimky na stoziari, izolatory a registracne rameno. */
 public class ArmRenderer extends TileEntitySpecialRenderer {
 
-    private static final int TUBE = 0x8A9096, INSULATOR = 0x6E241C;
+    private static final int TUBE = 0x8A9096, CABLE = 0x111111;
+    private static final int[] INSULATORS = { 0x7A2A1E, 0x2E7D5B, 0xB8BCC0 };
 
     @Override
     public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partial) {
         TileArm arm = (TileArm) tile;
-        int dir = arm.getBlockMetadata() & 3;
-        double tip = Arm.tip(arm.length), top = arm.height / 2.0, level = Math.min(0.25, top / 2);
+        int[] s = arm.settings;
+        int dir = arm.getBlockMetadata() & 3, length = s[ArmSettings.LENGTH];
+        double tip = Arm.tip(length), top = s[ArmSettings.HEIGHT] / 2.0, level = Math.min(0.25, top / 2);
+        double wall = -0.5 - inset(tile, dir); // povrch stoziara za konzolou
+        double cable = 0.012 + 0.006 * s[ArmSettings.CABLE];
+        int insulator = INSULATORS[s[ArmSettings.INSULATOR]];
         GL11.glPushMatrix();
         GL11.glTranslated(x + 0.5, y + 0.5, z + 0.5);
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glDisable(GL11.GL_CULL_FACE);
-        double[] foot = Arm.point(dir, -0.5, 0, 0), head = Arm.point(dir, -0.5, top, 0);
-        double[] end = Arm.top(dir, arm.length, arm.height);
-        insulated(foot, end); // sikma vzpera
-        insulated(head, end); // horne tiahlo
-        if (arm.holder) {
-            double join = -0.5 + arm.length * level / top;
-            double[] a = Arm.point(dir, join, level, 0), b = Arm.point(dir, tip + 0.4, level, 0);
-            tube(a, b, 0.03, TUBE);
-            tube(b, Arm.contact(dir, arm.length, arm.stagger), 0.02, TUBE);
+        Tessellator.instance.startDrawingQuads();
+
+        double[] foot = Arm.point(dir, wall, 0, 0), head = Arm.point(dir, wall, top, 0);
+        double[] end = Arm.top(dir, length, s[ArmSettings.HEIGHT]);
+        clamp(dir, wall, 0);
+        clamp(dir, wall, top);
+        insulated(foot, end, 0.04, TUBE, insulator); // sikma vzpera
+        insulated(head, end, cable, CABLE, insulator); // nosne lanko konzoly
+
+        double[] contact = Arm.contact(dir, length, ArmSettings.signedStagger(s));
+        double reach = s[ArmSettings.ARM_LENGTH] / 10.0;
+        // LEFT: rameno od stoziara, RIGHT: zrkadlovo spoza drotu
+        double from = s[ArmSettings.SIDE] == 0 ? tip - reach : tip + reach;
+        double[] a = Arm.point(dir, from, level, 0);
+        double[] b = Arm.point(dir, s[ArmSettings.SIDE] == 0 ? tip + 0.3 : tip - 0.3, level, 0);
+        double[] support;
+        if (s[ArmSettings.SIDE] == 0) {
+            // bod na vzpere v rovnakej vyske ako rameno
+            support = Arm.point(dir, wall + (tip - wall) * level / top, level, 0);
         } else {
-            tube(end, Arm.contact(dir, arm.length, arm.stagger), 0.015, TUBE);
+            double[] beyond = Arm.point(dir, from, top, 0);
+            Draw.tube(end, beyond, 0.03, TUBE);
+            support = beyond;
         }
+        if (s[ArmSettings.ARM_TYPE] == 2) { // iba zaves zhora
+            Draw.tube(end, contact, cable, CABLE);
+        } else {
+            Draw.tube(support, a, 0.025, TUBE);
+            if (s[ArmSettings.ARM_TYPE] == 1) { // lomene rameno
+                double[] knee = { (a[0] + b[0]) / 2, level - 0.18, (a[2] + b[2]) / 2 };
+                Draw.tube(a, knee, 0.03, TUBE);
+                Draw.tube(knee, b, 0.03, TUBE);
+                Draw.tube(knee, contact, 0.02, TUBE);
+            } else {
+                Draw.tube(a, b, 0.03, TUBE);
+                Draw.tube(b, contact, 0.02, TUBE);
+            }
+        }
+        Tessellator.instance.draw();
         GL11.glPopAttrib();
         GL11.glPopMatrix();
     }
 
-    private void insulated(double[] from, double[] to) {
-        tube(from, to, 0.035, TUBE);
-        tube(mix(from, to, 0.05), mix(from, to, 0.2), 0.08, INSULATOR);
+    /** O kolko je stoziar za konzolou uzsi nez cely blok. */
+    private static double inset(TileEntity tile, int dir) {
+        double[] back = Arm.point(dir, -1, 0, 0);
+        Block block = tile.getWorldObj().getBlock(tile.xCoord + (int) back[0], tile.yCoord,
+            tile.zCoord + (int) back[2]);
+        if (!(block instanceof BlockCatenary)) return 0;
+        String id = ((BlockCatenary) block).id;
+        if (id.equals("mast_concrete")) return 0.27;
+        if (id.equals("mast_lattice")) return 0.21;
+        return id.equals("mast_steel") ? 0.33 : 0;
+    }
+
+    private static void clamp(int dir, double wall, double y) {
+        Draw.tube(Arm.point(dir, wall - 0.06, y, 0), Arm.point(dir, wall + 0.07, y, 0), 0.09, 0x454A50);
+    }
+
+    private static void insulated(double[] from, double[] to, double r, int color, int insulator) {
+        Draw.tube(from, to, r, color);
+        for (int i = 0; i < 4; i++) { // zebrovanie izolatora
+            double t = 0.07 + i * 0.035;
+            Draw.tube(mix(from, to, t), mix(from, to, t + 0.02), 0.09, insulator);
+        }
+        Draw.tube(mix(from, to, 0.06), mix(from, to, 0.21), 0.05, insulator);
     }
 
     private static double[] mix(double[] a, double[] b, double t) {
         return new double[] { a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t };
-    }
-
-    /** Hranol so stvorcovym prierezom medzi dvoma bodmi. */
-    private static void tube(double[] a, double[] b, double r, int color) {
-        double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
-        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (len < 1.0e-4) return;
-        // prvy kolmy vektor lezi vo vodorovnej rovine
-        double ux = -dz, uz = dx, h = Math.sqrt(ux * ux + uz * uz);
-        if (h < 1.0e-4) {
-            ux = 1;
-            uz = 0;
-            h = 1;
-        }
-        ux *= r / h;
-        uz *= r / h;
-        double vx = (dy * uz) / len, vy = (dz * ux - dx * uz) / len, vz = (-dy * ux) / len;
-        double[][] ring = { { ux + vx, vy, uz + vz }, { -ux + vx, vy, -uz + vz }, { -ux - vx, -vy, -uz - vz },
-            { ux - vx, -vy, uz - vz } };
-        Tessellator t = Tessellator.instance;
-        t.startDrawingQuads();
-        for (int i = 0; i < 4; i++) {
-            double[] p = ring[i], q = ring[(i + 1) % 4];
-            int shade = i % 2 == 0 ? color : (color >> 1) & 0x7F7F7F;
-            t.setColorOpaque_I(shade);
-            t.addVertex(a[0] + p[0], a[1] + p[1], a[2] + p[2]);
-            t.addVertex(a[0] + q[0], a[1] + q[1], a[2] + q[2]);
-            t.addVertex(b[0] + q[0], b[1] + q[1], b[2] + q[2]);
-            t.addVertex(b[0] + p[0], b[1] + p[1], b[2] + p[2]);
-        }
-        t.draw();
     }
 }

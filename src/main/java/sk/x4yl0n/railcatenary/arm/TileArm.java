@@ -7,19 +7,11 @@ import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 
-import sk.x4yl0n.railcatenary.core.Arm;
+import sk.x4yl0n.railcatenary.core.ArmSettings;
 
 public class TileArm extends TileEntity {
 
-    public int length = 3, height = 3, stagger = 2;
-    public boolean holder = true;
-
-    public void set(int newLength, int newHeight, int newStagger, boolean newHolder) {
-        length = Arm.clamp(newLength, 1, 6);
-        height = Arm.clamp(newHeight, 1, 6);
-        stagger = Arm.clamp(newStagger, -5, 5);
-        holder = newHolder;
-    }
+    public int[] settings = ArmSettings.defaults();
 
     @Override
     public boolean canUpdate() {
@@ -29,18 +21,17 @@ public class TileArm extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
-        if (nbt.hasKey("len")) {
-            set(nbt.getInteger("len"), nbt.getInteger("hei"), nbt.getInteger("stg"), nbt.getBoolean("hold"));
+        if (nbt.hasKey("cfg")) settings = ArmSettings.clean(nbt.getIntArray("cfg"));
+        else if (nbt.hasKey("len")) { // konzoly z verzie 0.0.12
+            settings = ArmSettings.clean(new int[] { nbt.getInteger("len"), nbt.getInteger("hei"),
+                Math.abs(nbt.getInteger("stg")) });
         }
     }
 
     @Override
     public void writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
-        nbt.setInteger("len", length);
-        nbt.setInteger("hei", height);
-        nbt.setInteger("stg", stagger);
-        nbt.setBoolean("hold", holder);
+        nbt.setIntArray("cfg", settings);
     }
 
     @Override

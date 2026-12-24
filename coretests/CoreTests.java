@@ -52,6 +52,14 @@ public class CoreTests {
         }
         check(Arm.top(3, 3, 4)[0] == 2.5 && Arm.top(3, 3, 4)[1] == 2 && Arm.contact(0, 2, 5)[2] == 1.5, "arm");
 
+        check(Links.resolve(Links.End.TENSIONER, Links.End.ARM, WireType.SINGLE) == WireType.TENSION, "tension");
+        check(Links.resolve(Links.End.TENSIONER, Links.End.TENSIONER, WireType.SINGLE) == null, "two tensioners");
+        check(Links.resolve(Links.End.ARM, Links.End.INSULATOR, WireType.TENSION) == null, "tension needs device");
+        check(Links.resolve(Links.End.ARM, Links.End.ARM, WireType.DOUBLE_CONTACT) == WireType.DOUBLE_CONTACT, "main");
+        int[] cfg = ArmSettings.clean(new int[] { 99, 0, 3, 1 });
+        check(cfg[0] == 6 && cfg[1] == 1 && cfg.length == ArmSettings.COUNT && cfg[ArmSettings.CABLE] == 3, "arm cfg");
+        check(ArmSettings.signedStagger(cfg) == -3, "mirror");
+
         PowerDevice q = new PowerDevice("Q1", PowerDevice.Kind.BREAKER, null);
         PowerDevice d = new PowerDevice("QS1", PowerDevice.Kind.DISCONNECTOR, q);
         check(d.close() == null && q.close() == null, "sequence");

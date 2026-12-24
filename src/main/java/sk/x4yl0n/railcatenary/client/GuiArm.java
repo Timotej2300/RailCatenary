@@ -2,17 +2,23 @@ package sk.x4yl0n.railcatenary.client;
 
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 
+import sk.x4yl0n.railcatenary.arm.ItemBlockArm;
 import sk.x4yl0n.railcatenary.arm.TileArm;
+import sk.x4yl0n.railcatenary.core.ArmSettings;
 import sk.x4yl0n.railcatenary.net.PacketArm;
 import sk.x4yl0n.railcatenary.net.RcNetwork;
 
+/** y < 0 znamena nastavenie predmetu v ruke (pred polozenim). */
 public class GuiArm extends GuiScreen {
 
+    private static final String[] NAMES = { "Vzdialenosť drôtu od stožiara", "Výška uchytenia",
+        "Drôt od osi koľaje", "Orientácia ramena", "Dĺžka ramena", "Typ ramena", "Izolátor", "Hrúbka lanka" };
+
     private final int x, y, z;
-    private int length = 3, height = 3, stagger = 2;
-    private boolean holder = true, loaded;
+    private int[] settings;
 
     GuiArm(int x, int y, int z) {
         this.x = x;
@@ -23,45 +29,47 @@ public class GuiArm extends GuiScreen {
     @Override
     @SuppressWarnings("unchecked")
     public void initGui() {
-        TileEntity tile = mc.theWorld.getTileEntity(x, y, z);
-        if (!loaded && tile instanceof TileArm) {
-            TileArm arm = (TileArm) tile;
-            length = arm.length;
-            height = arm.height;
-            stagger = arm.stagger;
-            holder = arm.holder;
-            loaded = true;
+        if (settings == null) {
+            if (y < 0) {
+                ItemStack held = mc.thePlayer.getHeldItem();
+                settings = ItemBlockArm.read(held);
+            } else {
+                TileEntity tile = mc.theWorld.getTileEntity(x, y, z);
+                settings = tile instanceof TileArm ? ((TileArm) tile).settings.clone() : ArmSettings.defaults();
+            }
         }
-        for (int i = 0; i < 3; i++) {
-            buttonList.add(new GuiButton(i * 2, width / 2 - 100, 50 + i * 24, 20, 20, "-"));
-            buttonList.add(new GuiButton(i * 2 + 1, width / 2 + 80, 50 + i * 24, 20, 20, "+"));
+        for (int i = 0; i < ArmSettings.COUNT; i++) {
+            buttonList.add(new GuiButton(i * 2, width / 2 - 125, 30 + i * 22, 20, 20, "-"));
+            buttonList.add(new GuiButton(i * 2 + 1, width / 2 + 105, 30 + i * 22, 20, 20, "+"));
         }
-        buttonList.add(new GuiButton(6, width / 2 - 100, 126, 200, 20, holderLabel()));
-    }
-
-    private String holderLabel() {
-        return holder ? "Držiak: bočné rameno" : "Držiak: záves zhora";
     }
 
     @Override
     protected void actionPerformed(GuiButton button) {
-        int step = button.id % 2 == 0 ? -1 : 1;
-        if (button.id < 2) length = Math.max(1, Math.min(6, length + step));
-        else if (button.id < 4) height = Math.max(1, Math.min(6, height + step));
-        else if (button.id < 6) stagger = Math.max(-5, Math.min(5, stagger + step));
-        else {
-            holder = !holder;
-            button.displayString = holderLabel();
-        }
-        RcNetwork.channel.sendToServer(new PacketArm(x, y, z, length, height, stagger, holder));
+        int i = button.id / 2;
+        settings[i] += button.id % 2 == 0 ? -1 : 1;
+        settings = ArmSettings.clean(settings);
+        RcNetwork.channel.sendToServer(new PacketArm(x, y, z, settings));
+    }
+
+    private String value(int i) {
+        int v = settings[i];
+        if (i == ArmSettings.LENGTH) return v + " bl.";
+        if (i == ArmSettings.HEIGHT) return v / 2.0 + " bl.";
+        if (i == ArmSettings.STAGGER || i == ArmSettings.ARM_LENGTH) return v / 10.0 + " bl.";
+        if (i == ArmSettings.SIDE) return v == 0 ? "LEFT" : "RIGHT";
+        if (i == ArmSettings.ARM_TYPE) return new String[] { "rovné", "lomené", "záves" }[v];
+        if (i == ArmSettings.INSULATOR) return new String[] { "porcelán", "sklo", "kompozit" }[v];
+        return String.valueOf(v);
     }
 
     @Override
     public void drawScreen(int mx, int my, float partial) {
-        drawCenteredString(fontRendererObj, "Nastavenie konzoly", width / 2, 30, 0xFFFFFF);
-        drawCenteredString(fontRendererObj, "Dĺžka ramena: " + length + " bl.", width / 2, 56, 0xFFFFFF);
-        drawCenteredString(fontRendererObj, "Výška závesu: " + height / 2.0 + " bl.", width / 2, 80, 0xFFFFFF);
-        drawCenteredString(fontRendererObj, "Vychýlenie drôtu: " + stagger / 10.0, width / 2, 104, 0xFFFFFF);
+        drawDefaultBackground();
+        drawCenteredString(fontRendererObj, y < 0 ? "Konzola v ruke" : "Nastavenie konzoly", width / 2, 12, 0xFFFFFF);
+        for (int i = 0; i < ArmSettings.COUNT; i++) {
+            drawCenteredString(fontRendererObj, NAMES[i] + ": " + value(i), width / 2, 36 + i * 22, 0xFFFFFF);
+        }
         super.drawScreen(mx, my, partial);
     }
 

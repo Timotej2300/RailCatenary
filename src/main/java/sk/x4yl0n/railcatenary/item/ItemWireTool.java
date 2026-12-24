@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 
 import sk.x4yl0n.railcatenary.RailCatenary;
 import sk.x4yl0n.railcatenary.block.BlockCatenary;
+import sk.x4yl0n.railcatenary.core.Links;
 import sk.x4yl0n.railcatenary.core.Wire;
 import sk.x4yl0n.railcatenary.core.WireNetwork;
 import sk.x4yl0n.railcatenary.core.WireType;
@@ -30,7 +31,7 @@ public class ItemWireTool extends Item {
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (!world.isRemote && player.isSneaking()) {
             NBTTagCompound tag = tag(stack);
-            WireType next = WireType.byIndex((tag.getInteger("type") + 1) % WireType.values().length);
+            WireType next = WireType.byIndex((tag.getInteger("type") + 1) % WireType.SELECTABLE);
             tag.setInteger("type", next.ordinal());
             tag.removeTag("start");
             say(player, "Typ vodica: " + next.label);
@@ -45,6 +46,16 @@ public class ItemWireTool extends Item {
         if (world.isRemote) return true;
         if (!player.canPlayerEdit(x, y, z, side, stack)) return true;
 
+        if (player.isSneaking()) {
+            WireSavedData data = WireSavedData.get(world);
+            int removed = data.network.removeAt(x, y, z);
+            if (removed > 0) {
+                data.markDirty();
+                RcNetwork.syncDimension(world);
+            }
+            say(player, "Odstránené spojenia: " + removed);
+            return true;
+        }
         NBTTagCompound tag = tag(stack);
         int[] s = tag.getIntArray("start"); // x, y, z, dimenzia
         if (s.length != 4 || s[3] != world.provider.dimensionId
@@ -54,10 +65,15 @@ public class ItemWireTool extends Item {
             return true;
         }
         // nenacitany zaciatok sa neoveri: vzdialenost aj tak obmedzuje dlzka vodica
-        WireType type = WireType.byIndex(tag.getInteger("type"));
+        WireType type = Links.resolve(end(world, s[0], s[1], s[2]), end(world, x, y, z),
+            WireType.byIndex(tag.getInteger("type")));
+        if (type == null) {
+            say(player, "Tieto dva body sa nedajú spojiť.");
+            return true;
+        }
         WireSavedData data = WireSavedData.get(world);
         WireNetwork.Result result = data.network.add(new Wire(s[0], s[1], s[2], x, y, z, type,
-            tag.hasKey("sag") ? tag.getDouble("sag") : -1, tag.hasKey("color") ? tag.getInteger("color") : -1,
+            tag.hasKey("sag") && type != WireType.TENSION ? tag.getDouble("sag") : -1, tag.hasKey("color") ? tag.getInteger("color") : -1,
             tag.hasKey("width") ? tag.getFloat("width") : -1));
         if (result == WireNetwork.Result.OK) {
             data.markDirty();
@@ -68,6 +84,12 @@ public class ItemWireTool extends Item {
             say(player, "Nedá sa spojiť: " + result + " (max. " + type.maxLength + " blokov)");
         }
         return true;
+    }
+
+    private static Links.End end(World world, int x, int y, int z) {
+        Block block = world.getBlock(x, y, z);
+        if (block == RailCatenary.arm) return Links.End.ARM;
+        return block == RailCatenary.tensioner ? Links.End.TENSIONER : Links.End.INSULATOR;
     }
 
     private static boolean isConnector(Block block) {

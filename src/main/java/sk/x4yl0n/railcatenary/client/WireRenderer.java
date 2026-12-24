@@ -13,8 +13,10 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import org.lwjgl.opengl.GL11;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import sk.x4yl0n.railcatenary.RailCatenary;
 import sk.x4yl0n.railcatenary.arm.TileArm;
 import sk.x4yl0n.railcatenary.core.Arm;
+import sk.x4yl0n.railcatenary.core.ArmSettings;
 import sk.x4yl0n.railcatenary.core.Wire;
 import sk.x4yl0n.railcatenary.core.WireType;
 
@@ -36,51 +38,59 @@ public class WireRenderer {
         double cy = view.lastTickPosY + (view.posY - view.lastTickPosY) * pt;
         double cz = view.lastTickPosZ + (view.posZ - view.lastTickPosZ) * pt;
 
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_LINE_BIT | GL11.GL_CURRENT_BIT);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glDisable(GL11.GL_CULL_FACE);
+        Tessellator.instance.startDrawingQuads();
         for (Wire w : current) {
             double mx = (w.x1 + w.x2) / 2.0 - cx, mz = (w.z1 + w.z2) / 2.0 - cz;
             if (mx * mx + mz * mz > RANGE * RANGE) continue;
             double[][] a = ends(world, w.x1, w.y1, w.z1, cx, cy, cz);
             double[][] b = ends(world, w.x2, w.y2, w.z2, cx, cy, cz);
-            GL11.glLineWidth(w.width);
-            if (w.type == WireType.DOUBLE_CONTACT) catenary(w, a, b);
-            else curve(a[0], b[0], w.sag, w.color);
+            double r = 0.007 * w.width; // polomer v blokoch
+            if (w.type == WireType.DOUBLE_CONTACT) catenary(w, a[0], b[0], a, b, r);
+            else if (w.type == WireType.TENSION) {
+                // napinadlo (bez konzoly) drzi nosne lano aj trolej
+                boolean first = world.getBlock(w.x1, w.y1, w.z1) == RailCatenary.tensioner;
+                double[][] pulley = first ? a : b, other = first ? b : a;
+                curve(pulley[0], other[0], 0, r, w.color);
+                curve(pulley[0], other[1], 0, r, w.color);
+            } else {
+                // prepojka sa napaja na trolejovy drot, ostatne na nosne lano
+                int level = w.type == WireType.JUMPER ? 1 : 0;
+                curve(a[a[2] != null ? level : 0], b[b[2] != null ? level : 0], w.sag, r, w.color);
+            }
         }
+        Tessellator.instance.draw();
         GL11.glPopAttrib();
     }
 
-    /** {horny bod, dolny bod} relativne ku kamere. Bez konzoly je dolny bod o blok nizsie. */
+    /** {horny bod, dolny bod, znacka konzoly alebo null}, relativne ku kamere. */
     private static double[][] ends(World world, int x, int y, int z, double cx, double cy, double cz) {
         double px = x + 0.5 - cx, py = y + 0.5 - cy, pz = z + 0.5 - cz;
         TileEntity tile = world.blockExists(x, y, z) ? world.getTileEntity(x, y, z) : null;
         if (tile instanceof TileArm) {
-            TileArm arm = (TileArm) tile;
+            int[] s = ((TileArm) tile).settings;
             int dir = tile.getBlockMetadata() & 3;
-            double[] top = Arm.top(dir, arm.length, arm.height), low = Arm.contact(dir, arm.length, arm.stagger);
+            double[] top = Arm.top(dir, s[ArmSettings.LENGTH], s[ArmSettings.HEIGHT]);
+            double[] low = Arm.contact(dir, s[ArmSettings.LENGTH], ArmSettings.signedStagger(s));
             return new double[][] { { px + top[0], py + top[1], pz + top[2] },
-                { px + low[0], py + low[1], pz + low[2] } };
+                { px + low[0], py + low[1], pz + low[2] }, {} };
         }
-        return new double[][] { { px, py, pz }, { px, py - 1, pz } };
+        return new double[][] { { px, py, pz }, { px, py - 1, pz }, null };
     }
 
     /** Nosne lano s priehybom, rovny trolejovy drot a zvisle zavesy. */
-    private void catenary(Wire w, double[][] a, double[][] b) {
-        double gap = (a[0][1] - a[1][1] + b[0][1] - b[1][1]) / 2;
+    private static void catenary(Wire w, double[] topA, double[] topB, double[][] a, double[][] b, double r) {
+        double gap = (topA[1] - a[1][1] + topB[1] - b[1][1]) / 2;
         double sag = w.sag > 0 ? w.sag : Math.max(0, gap - 0.25);
-        curve(a[0], b[0], sag, w.color);
-        curve(a[1], b[1], 0, w.color);
+        curve(topA, topB, sag, r, w.color);
+        curve(a[1], b[1], 0, r, w.color);
         int droppers = Math.max(1, (int) (w.length() / 4));
-        Tessellator t = Tessellator.instance;
         for (int i = 1; i <= droppers; i++) {
             double s = (double) i / (droppers + 1);
-            double[] up = at(a[0], b[0], sag, s), down = at(a[1], b[1], 0, s);
-            t.startDrawing(GL11.GL_LINES);
-            t.setColorOpaque_I(w.color);
-            t.addVertex(up[0], up[1], up[2]);
-            t.addVertex(down[0], down[1], down[2]);
-            t.draw();
+            Draw.tube(at(topA, topB, sag, s), at(a[1], b[1], 0, s), r * 0.5, w.color);
         }
     }
 
@@ -89,14 +99,10 @@ public class WireRenderer {
             a[2] + (b[2] - a[2]) * t };
     }
 
-    private static void curve(double[] a, double[] b, double sag, int color) {
-        Tessellator t = Tessellator.instance;
-        t.startDrawing(GL11.GL_LINE_STRIP);
-        t.setColorOpaque_I(color);
-        for (int i = 0; i <= 12; i++) {
-            double[] p = at(a, b, sag, i / 12.0);
-            t.addVertex(p[0], p[1], p[2]);
+    private static void curve(double[] a, double[] b, double sag, double r, int color) {
+        int parts = sag > 0 ? 12 : 1;
+        for (int i = 0; i < parts; i++) {
+            Draw.tube(at(a, b, sag, (double) i / parts), at(a, b, sag, (i + 1.0) / parts), r, color);
         }
-        t.draw();
     }
 }

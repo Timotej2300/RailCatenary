@@ -14,6 +14,7 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
@@ -23,6 +24,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import sk.x4yl0n.railcatenary.RailCatenary;
+import sk.x4yl0n.railcatenary.arm.ItemBlockArm;
 import sk.x4yl0n.railcatenary.arm.TileArm;
 import sk.x4yl0n.railcatenary.computer.ComputerActions;
 import sk.x4yl0n.railcatenary.core.AnnouncementLibrary;
@@ -73,11 +75,16 @@ public class ServerActions {
     }
 
     private static void adjust(EntityPlayerMP p, PacketArm m) {
+        if (m.y < 0) { // predmet v ruke
+            ItemStack held = p.getHeldItem();
+            if (held != null && held.getItem() instanceof ItemBlockArm) ItemBlockArm.write(held, m.settings);
+            return;
+        }
         if (!p.worldObj.blockExists(m.x, m.y, m.z) || p.getDistanceSq(m.x + 0.5, m.y + 0.5, m.z + 0.5) > 64
             || !p.canPlayerEdit(m.x, m.y, m.z, 1, p.getHeldItem())) return;
         TileEntity tile = p.worldObj.getTileEntity(m.x, m.y, m.z);
         if (tile instanceof TileArm) {
-            ((TileArm) tile).set(m.length, m.height, m.stagger, m.holder);
+            ((TileArm) tile).settings = m.settings.clone();
             tile.markDirty();
             p.worldObj.markBlockForUpdate(m.x, m.y, m.z);
         }

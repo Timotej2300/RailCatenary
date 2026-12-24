@@ -1,5 +1,6 @@
 package sk.x4yl0n.railcatenary.arm;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -38,12 +39,19 @@ public class BlockArm extends BlockCatenary {
         // ak je za chrbtom konzoly stoziar na niektorej strane, rameno mieri od neho
         int[][] behind = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };
         for (int i = 0; i < 4; i++) {
-            if (world.getBlock(x + behind[i][0], y, z + behind[i][1]) instanceof BlockCatenary) {
+            Block other = world.getBlock(x + behind[i][0], y, z + behind[i][1]);
+            if (other instanceof BlockCatenary && !((BlockCatenary) other).isConnector) {
                 dir = i;
                 break;
             }
         }
         world.setBlockMetadataWithNotify(x, y, z, dir, 2);
+        TileEntity tile = world.getTileEntity(x, y, z);
+        if (tile instanceof TileArm) {
+            ((TileArm) tile).settings = ItemBlockArm.read(stack);
+            tile.markDirty();
+            world.markBlockForUpdate(x, y, z);
+        }
     }
 
     @Override

@@ -20,6 +20,7 @@ import sk.x4yl0n.railcatenary.command.CommandRc;
 import sk.x4yl0n.railcatenary.compat.ComputerCraftCompat;
 import sk.x4yl0n.railcatenary.core.AnnouncementLibrary;
 import sk.x4yl0n.railcatenary.arm.BlockArm;
+import sk.x4yl0n.railcatenary.arm.ItemBlockArm;
 import sk.x4yl0n.railcatenary.arm.TileArm;
 import sk.x4yl0n.railcatenary.block.BlockCantilever;
 import sk.x4yl0n.railcatenary.board.BlockBoard;
@@ -95,7 +96,9 @@ public class RailCatenary {
             "Kazdy CC pocitac pri pulte moze ovladat RCCS.");
         config.save();
 
-        arm = register(new BlockArm());
+        BlockArm armBlock = new BlockArm();
+        GameRegistry.registerBlock(armBlock, ItemBlockArm.class, armBlock.id);
+        arm = armBlock;
         GameRegistry.registerTileEntity(TileArm.class, MODID + ":arm");
         linker = new ItemLinker();
         GameRegistry.registerItem(linker, "linker");
