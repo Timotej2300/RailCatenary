@@ -10,8 +10,8 @@ public final class Arm {
         return new double[] { d[0] * u - d[1] * v, y, d[1] * u + d[0] * v };
     }
 
-    /** Koniec ramena; length v blokoch od steny stoziara. */
-    public static double tip(int length) { return -0.5 + length; }
+    /** Koniec ramena; length v desatinach bloku od strany pri stoziari. */
+    public static double tip(int length) { return -0.5 + length / 10.0; }
 
     /** Uchytenie nosneho lana. height v polovicach bloku. */
     public static double[] top(int dir, int length, int height) {
