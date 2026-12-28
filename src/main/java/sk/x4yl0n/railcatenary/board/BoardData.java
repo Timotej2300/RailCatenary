@@ -28,9 +28,8 @@ public class BoardData extends WorldSavedData {
     /** Posle zmenu iba nacitanym tabuliam danej stanice. */
     public void changed(World world, String station) {
         markDirty();
-        for (Object o : world.loadedTileEntityList) {
-            if (o instanceof TileBoard && station.equals(((TileBoard) o).station)) {
-                TileBoard t = (TileBoard) o;
+        for (TileBoard t : TileBoard.LOADED) {
+            if (t.getWorldObj() == world && !t.isInvalid() && station.equals(t.station)) {
                 world.markBlockForUpdate(t.xCoord, t.yCoord, t.zCoord);
             }
         }

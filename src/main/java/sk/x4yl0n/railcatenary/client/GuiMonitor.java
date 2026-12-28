@@ -24,7 +24,7 @@ public class GuiMonitor extends GuiScreen {
         { "Číslo vlaku", "Dopravca", "Typ (EX, R, RR, RJ, SC...)", null, "Smer", "Cez stanice (ID: 1,2)",
             "Odchod HH:MM", "Radenie (Loko,1.1,2.2,Rest.3)" },
         { "Číslo vlaku" }, { "Číslo vlaku" }, {}, { "Číslo vlaku" },
-        { "Číslo vlaku", "Nástupište (1-30)", "Koľaj (1-60)" }, { "Číslo vlaku", "Meškanie v min (0 = bez)" },
+        { "Číslo vlaku", "Nástupište (1-30)", "Koľaj (0-60)" }, { "Číslo vlaku", "Meškanie v min (0 = bez)" },
         { "Číslo vlaku" }, { "ID stanice", "Meno stanice" } };
     private static final String[] COLORS = { "žltá", "zelená", "modrá", "červená" };
 

@@ -38,9 +38,12 @@ public class WireSavedData extends WorldSavedData {
             int[] p = t.getIntArray("p");
             boolean old = !t.hasKey("v"); // vodice pred 0.0.13 dostanu novu ciernu a hrubku
             if (p.length == 6) {
-                network.add(new Wire(p[0], p[1], p[2], p[3], p[4], p[5], WireType.byIndex(t.getByte("t")),
+                Wire w = new Wire(p[0], p[1], p[2], p[3], p[4], p[5], WireType.byIndex(t.getByte("t")),
                     t.hasKey("s") ? t.getDouble("s") : -1, !old && t.hasKey("c") ? t.getInteger("c") : -1,
-                    !old && t.hasKey("w") ? t.getFloat("w") : -1).arms(t.getByte("a1"), t.getByte("a2")));
+                    !old && t.hasKey("w") ? t.getFloat("w") : -1).arms(t.getByte("a1"), t.getByte("a2"));
+                w.live = t.getBoolean("live");
+                w.broken = t.getByte("br");
+                network.add(w);
             }
         }
     }
@@ -53,6 +56,8 @@ public class WireSavedData extends WorldSavedData {
             t.setIntArray("p", new int[] { w.x1, w.y1, w.z1, w.x2, w.y2, w.z2 });
             t.setByte("t", (byte) w.type.ordinal());
             t.setByte("v", (byte) 2);
+            t.setBoolean("live", w.live);
+            t.setByte("br", (byte) w.broken);
             t.setByte("a1", (byte) w.arm1);
             t.setByte("a2", (byte) w.arm2);
             t.setDouble("s", w.sag);

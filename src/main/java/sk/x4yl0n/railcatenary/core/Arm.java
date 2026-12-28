@@ -23,5 +23,8 @@ public final class Arm {
         return point(dir, tip(length), 0, stagger / 10.0);
     }
 
+    /** Priehyb nosneho lana: rastie s rozpatim, najviac do polovice vysky zavesu. */
+    public static double sag(double gap, double length) { return Math.max(0, Math.min(gap * 0.5, 0.02 * length)); }
+
     public static int clamp(int v, int min, int max) { return Math.max(min, Math.min(max, v)); }
 }

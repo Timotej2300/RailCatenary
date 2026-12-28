@@ -10,6 +10,7 @@ import sk.x4yl0n.railcatenary.rccs.ServerActions;
 public class PacketTool implements IMessage {
 
     public int type, arm;
+    public boolean live;
 
     public PacketTool() {}
 
@@ -21,12 +22,14 @@ public class PacketTool implements IMessage {
     @Override
     public void toBytes(ByteBuf b) {
         b.writeByte(type).writeByte(arm);
+        b.writeBoolean(live);
     }
 
     @Override
     public void fromBytes(ByteBuf b) {
         type = b.readByte();
         arm = b.readByte();
+        live = b.readBoolean();
     }
 
     public static class Handler implements IMessageHandler<PacketTool, IMessage> {

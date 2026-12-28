@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 
 import sk.x4yl0n.railcatenary.RailCatenary;
 import sk.x4yl0n.railcatenary.block.BlockCatenary;
+import sk.x4yl0n.railcatenary.core.Faults;
 import sk.x4yl0n.railcatenary.core.Links;
 import sk.x4yl0n.railcatenary.core.Wire;
 import sk.x4yl0n.railcatenary.core.WireNetwork;
@@ -66,11 +67,13 @@ public class ItemWireTool extends Item {
             return true;
         }
         WireSavedData data = WireSavedData.get(world);
-        WireNetwork.Result result = data.network.add(new Wire(s[0], s[1], s[2], x, y, z, type,
+        Wire wire = new Wire(s[0], s[1], s[2], x, y, z, type,
             tag.hasKey("sag") && type != WireType.TENSION ? tag.getDouble("sag") : -1, tag.hasKey("color") ? tag.getInteger("color") : -1,
             tag.hasKey("width") ? tag.getFloat("width") : -1)
             .arms(end(world, s[0], s[1], s[2]) == Links.End.ARM ? s[4] : 0,
-                end(world, x, y, z) == Links.End.ARM ? tag.getInteger("arm") : 0));
+                end(world, x, y, z) == Links.End.ARM ? tag.getInteger("arm") : 0);
+        wire.live = tag.getBoolean("live") && Faults.trolley(type);
+        WireNetwork.Result result = data.network.add(wire);
         if (result == WireNetwork.Result.OK) {
             data.markDirty();
             tag.removeTag("start");
@@ -85,6 +88,7 @@ public class ItemWireTool extends Item {
     private static Links.End end(World world, int x, int y, int z) {
         Block block = world.getBlock(x, y, z);
         if (block == RailCatenary.arm) return Links.End.ARM;
+        if (block == RailCatenary.cabinet) return Links.End.CABINET;
         return block == RailCatenary.tensioner ? Links.End.TENSIONER : Links.End.INSULATOR;
     }
 

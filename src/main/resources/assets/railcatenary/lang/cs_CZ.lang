@@ -18,3 +18,5 @@ item.railcatenary.linker.name=Bonder (párování tabulí)
 tile.railcatenary.station_pc.name=Dispečerský počítač
 tile.railcatenary.monitor.name=Dispečerský monitor
 item.railcatenary.renamer.name=Renamer
+tile.railcatenary.cabinet.name=Elektroskříň
+item.railcatenary.repair_tool.name=Opravárenský nástroj

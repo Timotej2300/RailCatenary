@@ -57,7 +57,7 @@ public class CoreTests {
         check(Links.resolve(Links.End.ARM, Links.End.INSULATOR, WireType.TENSION) == null, "tension needs device");
         check(Links.resolve(Links.End.ARM, Links.End.ARM, WireType.DOUBLE_CONTACT) == WireType.DOUBLE_CONTACT, "main");
         int[] cfg = ArmSettings.clean(new int[] { 99, 0, 3, 1 });
-        check(cfg[0] == 6 && cfg[1] == 1 && cfg.length == ArmSettings.COUNT && cfg[ArmSettings.CABLE] == 3, "arm cfg");
+        check(cfg[0] == 12 && cfg[1] == 1 && cfg.length == ArmSettings.COUNT && cfg[ArmSettings.CABLE] == 3, "arm cfg");
         check(ArmSettings.signedStagger(cfg) == -3, "mirror");
 
         StationSystem st = new StationSystem();
@@ -91,6 +91,38 @@ public class CoreTests {
         for (String[] rec : st.save()) back.load(rec);
         check(back.summary().equals(st.summary()), "persist");
         check(StationSystem.cars("Loko,1.1.,2.2,Rest.3").get(3)[1].equals("R"), "cars");
+
+        final WireNetwork line = new WireNetwork();
+        Wire w1 = new Wire(0, 0, 0, 20, 0, 0, WireType.DOUBLE_CONTACT), w2 = new Wire(20, 0, 0, 40, 0, 0,
+            WireType.DOUBLE_CONTACT), w3 = new Wire(40, 0, 0, 60, 0, 0, WireType.DOUBLE_CONTACT);
+        line.add(w1);
+        line.add(w2);
+        line.add(w3);
+        line.add(new Wire(0, 5, 0, 0, 0, 0, WireType.FEEDER)); // skrina A na zaciatku
+        line.add(new Wire(40, 0, 0, 40, 5, 0, WireType.FEEDER)); // skrina B na x=40
+        Faults.Cabinets boxes = new Faults.Cabinets() {
+            public boolean at(int x, int y, int z) {
+                return y == 5;
+            }
+        };
+        check(Faults.cabinetsFor(line.all(), w2, boxes).size() == 2, "section between cabinets");
+        java.util.Set<String> only = Faults.cabinetsFor(line.all(), w3, boxes);
+        check(only.size() == 1 && only.contains("40,5,0"), "next section");
+        w2.broken = Faults.BROKEN;
+        check(Faults.repair(line, 20, 0, 0) == 1 && line.all().size() == 5, "half removed");
+        check(Faults.repair(line, 20, 0, 0) == 0 && Faults.repair(line, 40, 0, 0) == 1 && line.all().size() == 4,
+            "wire gone");
+        check(Links.resolve(Links.End.CABINET, Links.End.ARM, WireType.DOUBLE_CONTACT) == WireType.FEEDER, "cab");
+        check(Links.resolve(Links.End.CABINET, Links.End.INSULATOR, WireType.FEEDER) == null, "cab needs arm");
+        check(Arm.sag(1.5, 10) == 0.2 && Arm.sag(1.5, 64) == 0.75, "sag");
+
+        StationSystem zero = new StationSystem();
+        check(StationSystem.label("Kol0").equals("K0") && StationSystem.label("Nast0") == null, "track zero label");
+        zero.addLabel("K0");
+        zero.execute(0, "create", "7", "CD", "Os", "0", "Kolin", "", "08:00", "");
+        check(zero.rows("K0").isEmpty(), "unassigned not on track 0");
+        check(!zero.execute(0, "assign", "7", "1", "0").startsWith("Chyba") && zero.rows("K0").size() == 1
+            && zero.rows("K0").get(0)[8].equals("0"), "track zero");
 
         PowerDevice q = new PowerDevice("Q1", PowerDevice.Kind.BREAKER, null);
         PowerDevice d = new PowerDevice("QS1", PowerDevice.Kind.DISCONNECTOR, q);

@@ -36,6 +36,9 @@ public class CatenaryRenderer implements ISimpleBlockRenderingHandler {
             return new int[][] { { 4, 9, 7, 12, 15, 9 }, { 6, 7, 7, 10, 17, 9 }, { 11, -16, 7, 12, 12, 8 },
                 { 9, -32, 5, 15, -16, 11 } };
         }
+        if (name.equals("cabinet")) { // skrina s priechodkou navrchu
+            return new int[][] { { 2, 0, 4, 14, 14, 12 }, { 1, 14, 3, 15, 15, 13 }, { 7, 15, 7, 9, 16, 9 } };
+        }
         return new int[][] { { 6, 6, 6, 10, 16, 10 }, { 5, 8, 5, 11, 9, 11 }, { 5, 11, 5, 11, 12, 11 } };
     }
 

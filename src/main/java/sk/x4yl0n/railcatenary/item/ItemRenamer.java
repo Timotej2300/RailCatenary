@@ -32,7 +32,7 @@ public class ItemRenamer extends Item {
         if (!player.canPlayerEdit(x, y, z, side, stack)) return true;
         String label = StationSystem.label(stack.getDisplayName());
         if (label == null) {
-            say(player, "Premenuj v nákove na Nast1 až Nast30 alebo Kol1 až Kol60.");
+            say(player, "Premenuj v nákove na Nast1 až Nast30 alebo Kol0 až Kol60.");
             return true;
         }
         int count = 0;

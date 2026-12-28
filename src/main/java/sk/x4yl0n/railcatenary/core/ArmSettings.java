@@ -6,7 +6,7 @@ public final class ArmSettings {
     public static final int LENGTH = 0, HEIGHT = 1, STAGGER = 2, SIDE = 3, ARM_LENGTH = 4, ARM_TYPE = 5,
         INSULATOR = 6, CABLE = 7, COUNT = 8;
     private static final int[] MIN = { 1, 1, 0, 0, 5, 0, 0, 1 };
-    private static final int[] MAX = { 6, 6, 5, 1, 20, 2, 2, 5 };
+    private static final int[] MAX = { 12, 6, 5, 1, 20, 2, 2, 5 };
     private static final int[] DEFAULT = { 3, 3, 2, 0, 10, 0, 0, 3 };
 
     public static int[] defaults() { return DEFAULT.clone(); }

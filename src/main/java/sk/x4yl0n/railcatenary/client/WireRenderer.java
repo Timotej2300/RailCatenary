@@ -17,6 +17,7 @@ import sk.x4yl0n.railcatenary.RailCatenary;
 import sk.x4yl0n.railcatenary.arm.TileArm;
 import sk.x4yl0n.railcatenary.core.Arm;
 import sk.x4yl0n.railcatenary.core.ArmSettings;
+import sk.x4yl0n.railcatenary.core.Faults;
 import sk.x4yl0n.railcatenary.core.Wire;
 import sk.x4yl0n.railcatenary.core.WireType;
 
@@ -49,7 +50,8 @@ public class WireRenderer {
             double[][] a = ends(world, w.x1, w.y1, w.z1, w.arm1, cx, cy, cz);
             double[][] b = ends(world, w.x2, w.y2, w.z2, w.arm2, cx, cy, cz);
             double r = 0.007 * w.width; // polomer v blokoch
-            if (w.type == WireType.DOUBLE_CONTACT) catenary(w, a[0], b[0], a, b, r);
+            if (w.broken != 0) hanging(w, a, b, r);
+            else if (w.type == WireType.DOUBLE_CONTACT) catenary(w, a[0], b[0], a, b, r);
             else if (w.type == WireType.TENSION) {
                 // napinadlo (bez konzoly) drzi nosne lano aj trolej
                 boolean first = world.getBlock(w.x1, w.y1, w.z1) == RailCatenary.tensioner;
@@ -87,7 +89,7 @@ public class WireRenderer {
     /** Nosne lano s priehybom, rovny trolejovy drot a zvisle zavesy. */
     private static void catenary(Wire w, double[] topA, double[] topB, double[][] a, double[][] b, double r) {
         double gap = (topA[1] - a[1][1] + topB[1] - b[1][1]) / 2;
-        double sag = w.sag > 0 ? w.sag : Math.max(0, gap - 0.25);
+        double sag = w.sag > 0 ? w.sag : Arm.sag(gap, w.length());
         curve(topA, topB, sag, r, w.color);
         curve(a[1], b[1], 0, r, w.color);
         int droppers = Math.max(1, (int) (w.length() / 4));
@@ -95,6 +97,24 @@ public class WireRenderer {
             double s = (double) i / (droppers + 1);
             Draw.tube(at(topA, topB, sag, s), at(a[1], b[1], 0, s), r * 0.5, w.color);
         }
+    }
+
+    /** Pretrhnute vedenie: obe polovice visia zo svojich koncov k zemi. */
+    private static void hanging(Wire w, double[][] a, double[][] b, double r) {
+        boolean both = w.type == WireType.DOUBLE_CONTACT;
+        for (int level = both ? 0 : 1; level < 2; level++) {
+            double[] pa = a[a[2] != null ? level : 0], pb = b[b[2] != null ? level : 0];
+            if ((w.broken & Faults.HALF_A) == 0) dangle(pa, pb, w.length(), r, w.color);
+            if ((w.broken & Faults.HALF_B) == 0) dangle(pb, pa, w.length(), r, w.color);
+        }
+    }
+
+    private static void dangle(double[] from, double[] to, double length, double r, int color) {
+        double drop = Math.min(5, length / 3);
+        double[] mid = { from[0] + (to[0] - from[0]) * 0.18, from[1] - drop * 0.7, from[2] + (to[2] - from[2]) * 0.18 };
+        double[] tip = { from[0] + (to[0] - from[0]) * 0.22, from[1] - drop, from[2] + (to[2] - from[2]) * 0.22 };
+        Draw.tube(from, mid, r, color);
+        Draw.tube(mid, tip, r, color);
     }
 
     private static double[] at(double[] a, double[] b, double sag, double t) {

@@ -34,6 +34,7 @@ import sk.x4yl0n.railcatenary.net.PacketArm;
 import sk.x4yl0n.railcatenary.net.PacketStation;
 import sk.x4yl0n.railcatenary.net.PacketTool;
 import sk.x4yl0n.railcatenary.core.WireType;
+import sk.x4yl0n.railcatenary.power.LineFaults;
 import sk.x4yl0n.railcatenary.station.StationActions;
 import sk.x4yl0n.railcatenary.station.StationData;
 import sk.x4yl0n.railcatenary.net.PacketAudio;
@@ -72,7 +73,10 @@ public class ServerActions {
     public void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         if (++ticks % 20 == 0) {
-            for (World world : MinecraftServer.getServer().worldServers) StationData.get(world).tick(world);
+            for (World world : MinecraftServer.getServer().worldServers) {
+                StationData.get(world).tick(world);
+                LineFaults.randomBreak(world);
+            }
         }
         Runnable task;
         while ((task = TASKS.poll()) != null) task.run();
@@ -92,6 +96,7 @@ public class ServerActions {
         if (!held.hasTagCompound()) held.setTagCompound(new NBTTagCompound());
         held.getTagCompound().setInteger("type", WireType.byIndex(m.type).ordinal());
         held.getTagCompound().setInteger("arm", m.arm == 1 ? 1 : 0);
+        held.getTagCompound().setBoolean("live", m.live);
         held.getTagCompound().removeTag("start");
     }
 

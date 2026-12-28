@@ -16,6 +16,7 @@ public class GuiTool extends GuiScreen {
         "Napájací kábel trakcie", "Prepojovací kábel", "Elektrický vodič na stĺpy" };
 
     private int type, arm;
+    private boolean live;
 
     @Override
     @SuppressWarnings("unchecked")
@@ -24,11 +25,23 @@ public class GuiTool extends GuiScreen {
         if (held != null && held.hasTagCompound()) {
             type = held.getTagCompound().getInteger("type");
             arm = held.getTagCompound().getInteger("arm");
+            live = held.getTagCompound().getBoolean("live");
         }
         for (int i = 0; i < TYPES.length; i++) {
             buttonList.add(new GuiButton(i, width / 2 - 110, 40 + i * 24, 220, 20, NAMES[i]));
         }
         buttonList.add(new GuiButton(TYPES.length, width / 2 - 110, 170, 220, 20, armLabel()));
+        buttonList.add(new GuiButton(TYPES.length + 1, width / 2 - 110, 194, 220, 20, liveLabel()));
+    }
+
+    private String liveLabel() {
+        return live ? "Live mód: ZAP (trakcia sa môže pretrhnúť)" : "Live mód: VYP";
+    }
+
+    private void send() {
+        PacketTool packet = new PacketTool(type, arm);
+        packet.live = live;
+        RcNetwork.channel.sendToServer(packet);
     }
 
     private String armLabel() {
@@ -40,10 +53,14 @@ public class GuiTool extends GuiScreen {
         if (button.id == TYPES.length) {
             arm = 1 - arm;
             button.displayString = armLabel();
-            RcNetwork.channel.sendToServer(new PacketTool(type, arm));
+            send();
+        } else if (button.id == TYPES.length + 1) {
+            live = !live;
+            button.displayString = liveLabel();
+            send();
         } else {
             type = TYPES[button.id].ordinal();
-            RcNetwork.channel.sendToServer(new PacketTool(type, arm));
+            send();
             mc.displayGuiScreen(null);
         }
     }

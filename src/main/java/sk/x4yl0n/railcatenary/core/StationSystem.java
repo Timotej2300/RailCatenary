@@ -42,7 +42,8 @@ public final class StationSystem {
         if (!m.matches()) return null;
         boolean platform = m.group(1).toUpperCase().startsWith("N");
         int n = Integer.parseInt(m.group(2));
-        if (n < 1 || n > (platform ? MAX_PLATFORMS : MAX_TRACKS)) return null;
+        // kolaje 0-60, nastupistia 1-30
+        if (n < (platform ? 1 : 0) || n > (platform ? MAX_PLATFORMS : MAX_TRACKS)) return null;
         return (platform ? "N" : "K") + n;
     }
 
@@ -95,7 +96,7 @@ public final class StationSystem {
         }
         if (op.equals("assign") && a.length == 4) {
             int platform = number(a[2], MAX_PLATFORMS), track = number(a[3], MAX_TRACKS);
-            if (platform < 1 || track < 1) return "Chyba: nastupiste 1-30, kolaj 1-60.";
+            if (platform < 1 || track < 0) return "Chyba: nastupiste 1-30, kolaj 0-60.";
             if (!labels.contains("N" + platform) && !labels.contains("K" + track)) {
                 return "Chyba: ziadna prepojena tabula Nast" + platform + " ani Kol" + track + ".";
             }
@@ -151,7 +152,7 @@ public final class StationSystem {
         for (Train t : trains.values()) {
             boolean cancelled = t.cancelAt > 0;
             if (label.length() == 0 ? t.board || cancelled
-                : label.equals("N" + t.platform) || label.equals("K" + t.track)) shown.add(t);
+                : t.platform > 0 && (label.equals("N" + t.platform) || label.equals("K" + t.track))) shown.add(t);
         }
         Collections.sort(shown, new Comparator<Train>() {
             public int compare(Train x, Train y) {
@@ -162,7 +163,7 @@ public final class StationSystem {
         List<String[]> out = new ArrayList<String[]>();
         for (Train t : shown) {
             out.add(new String[] { t.type, t.color, t.number, t.carrier, t.dest, via(t.via), t.time,
-                t.platform > 0 ? String.valueOf(t.platform) : "", t.track > 0 ? String.valueOf(t.track) : "",
+                t.platform > 0 ? String.valueOf(t.platform) : "", t.platform > 0 ? String.valueOf(t.track) : "",
                 t.delay > 0 ? String.valueOf(t.delay) : "", t.cancelAt > 0 ? "Z" : t.ready ? "R" : "", t.cars });
         }
         return out;

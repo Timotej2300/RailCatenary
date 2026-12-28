@@ -33,6 +33,8 @@ public final class WireNetwork {
         return n;
     }
 
+    public void remove(Wire w) { wires.remove(w); }
+
     public void clear() { wires.clear(); }
 
     public List<Wire> all() { return Collections.unmodifiableList(wires); }

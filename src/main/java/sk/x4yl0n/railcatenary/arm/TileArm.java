@@ -56,6 +56,6 @@ public class TileArm extends TileEntity {
 
     @Override
     public AxisAlignedBB getRenderBoundingBox() {
-        return AxisAlignedBB.getBoundingBox(xCoord - 7, yCoord - 1, zCoord - 7, xCoord + 8, yCoord + 4, zCoord + 8);
+        return AxisAlignedBB.getBoundingBox(xCoord - 14, yCoord - 1, zCoord - 14, xCoord + 15, yCoord + 4, zCoord + 15);
     }
 }

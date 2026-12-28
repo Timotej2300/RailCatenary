@@ -29,6 +29,8 @@ import sk.x4yl0n.railcatenary.computer.BlockComputer;
 import sk.x4yl0n.railcatenary.item.ItemBlueprint;
 import sk.x4yl0n.railcatenary.item.ItemLinker;
 import sk.x4yl0n.railcatenary.item.ItemRenamer;
+import sk.x4yl0n.railcatenary.power.BlockCabinet;
+import sk.x4yl0n.railcatenary.power.ItemRepairTool;
 import sk.x4yl0n.railcatenary.station.BlockStation;
 import sk.x4yl0n.railcatenary.item.ItemWireTool;
 import sk.x4yl0n.railcatenary.rccs.BlockConsole;
@@ -61,7 +63,10 @@ public class RailCatenary {
     public static Item wireTool;
     public static Block mastConcrete, mastSteel, mastLattice, connector, cantilever, console, computer, tensioner, speaker, arm;
     public static Item linker, renamer;
-    public static Block stationPc, monitor;
+    public static Block stationPc, monitor, cabinet;
+    public static Item repairTool;
+    /** Priemerny cas do pretrhnutia jedneho live vodica v minutach, 0 = iba prikazom. */
+    public static int breakMinutes;
     public static Item blueprint;
     public static AnnouncementLibrary announcements;
     public static File sounds, projects;
@@ -97,6 +102,8 @@ public class RailCatenary {
         Configuration config = new Configuration(event.getSuggestedConfigurationFile());
         computerCraft = config.getBoolean("enabled", "computercraft", false,
             "Kazdy CC pocitac pri pulte moze ovladat RCCS.");
+        breakMinutes = config.getInt("meanMinutes", "live", 120, 0, 100000,
+            "Priemerny cas do pretrhnutia live vodica (minuty). 0 = iba prikazom /rc break.");
         config.save();
 
         BlockArm armBlock = new BlockArm();
@@ -112,6 +119,11 @@ public class RailCatenary {
         GameRegistry.registerBlock(monitor, "monitor");
         renamer = new ItemRenamer();
         GameRegistry.registerItem(renamer, "renamer");
+
+        cabinet = new BlockCabinet();
+        GameRegistry.registerBlock(cabinet, "cabinet");
+        repairTool = new ItemRepairTool();
+        GameRegistry.registerItem(repairTool, "repair_tool");
 
         File folder = new File(event.getModConfigurationDirectory(), "RailCatenary/Hlasenia");
         folder.mkdirs();

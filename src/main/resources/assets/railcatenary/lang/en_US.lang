@@ -18,3 +18,5 @@ item.railcatenary.linker.name=Screen Linker
 tile.railcatenary.station_pc.name=Dispatch Computer
 tile.railcatenary.monitor.name=Dispatch Monitor
 item.railcatenary.renamer.name=Renamer
+tile.railcatenary.cabinet.name=Power Cabinet
+item.railcatenary.repair_tool.name=Repair Tool

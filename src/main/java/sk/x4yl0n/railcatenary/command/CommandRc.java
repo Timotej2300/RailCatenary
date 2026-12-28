@@ -16,6 +16,7 @@ import sk.x4yl0n.railcatenary.RailCatenary;
 import sk.x4yl0n.railcatenary.board.BoardData;
 import sk.x4yl0n.railcatenary.board.TileBoard;
 import sk.x4yl0n.railcatenary.core.Timetable;
+import sk.x4yl0n.railcatenary.power.LineFaults;
 import sk.x4yl0n.railcatenary.project.Importer;
 import sk.x4yl0n.railcatenary.core.AnnouncementLibrary;
 import sk.x4yl0n.railcatenary.rccs.DeviceData;
@@ -31,7 +32,7 @@ public class CommandRc extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/rc check <cisloVlaku> | /rc import <subor.rcproj> | /rc sign <x> <y> <z> <stanica> | /rc device <add|on|off|fault|repair|tech|outage|endoutage|list> ...";
+        return "/rc check <cisloVlaku> | /rc break | /rc import <subor.rcproj> | /rc sign <x> <y> <z> <stanica> | /rc device <add|on|off|fault|repair|tech|outage|endoutage|list> ...";
     }
 
     @Override
@@ -44,6 +45,10 @@ public class CommandRc extends CommandBase {
         if (args.length == 2 && "import".equals(args[0])) {
             ChunkCoordinates at = sender.getPlayerCoordinates();
             say(sender, Importer.run(sender.getEntityWorld(), args[1], at.posX + 2, at.posY, at.posZ + 2, null));
+            return;
+        }
+        if (args.length == 1 && "break".equals(args[0])) {
+            say(sender, LineFaults.breakOne(sender.getEntityWorld()) ? "OK" : "Ziadny live vodic.");
             return;
         }
         // /rc wire <sag|color|width> <hodnota> | /rc wire reset

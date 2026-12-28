@@ -1,7 +1,9 @@
 package sk.x4yl0n.railcatenary.board;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -25,6 +27,26 @@ public class TileBoard extends TileEntity {
     public String title = "";
     /** Cas poslednej zmeny na klientovi, pre animaciu. */
     public long changed;
+
+    /** Nacitane tabule na serveri. World.loadedTileEntityList netikajuce bloky neobsahuje. */
+    public static final Set<TileBoard> LOADED = new HashSet<TileBoard>();
+
+    @Override
+    public void validate() {
+        super.validate();
+        if (worldObj != null && !worldObj.isRemote) LOADED.add(this);
+    }
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        if (worldObj != null && !worldObj.isRemote) LOADED.remove(this);
+    }
+
+    @Override
+    public void onChunkUnload() {
+        if (worldObj != null && !worldObj.isRemote) LOADED.remove(this);
+    }
 
     @Override
     public boolean canUpdate() {

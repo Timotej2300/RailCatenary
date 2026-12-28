@@ -8,6 +8,9 @@ public final class Wire {
     public final double sag;
     /** Ktora konzola v bloku (0 alebo 1) na oboch koncoch. */
     public int arm1, arm2;
+    /** Live vodic sa moze pretrhnut; broken su bity z Faults. */
+    public boolean live;
+    public int broken;
     public final int color;
     public final float width;
 
