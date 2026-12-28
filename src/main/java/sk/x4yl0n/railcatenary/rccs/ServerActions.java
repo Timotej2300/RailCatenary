@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
@@ -30,6 +31,11 @@ import sk.x4yl0n.railcatenary.computer.ComputerActions;
 import sk.x4yl0n.railcatenary.core.AnnouncementLibrary;
 import sk.x4yl0n.railcatenary.net.PacketAction;
 import sk.x4yl0n.railcatenary.net.PacketArm;
+import sk.x4yl0n.railcatenary.net.PacketStation;
+import sk.x4yl0n.railcatenary.net.PacketTool;
+import sk.x4yl0n.railcatenary.core.WireType;
+import sk.x4yl0n.railcatenary.station.StationActions;
+import sk.x4yl0n.railcatenary.station.StationData;
 import sk.x4yl0n.railcatenary.net.PacketAudio;
 import sk.x4yl0n.railcatenary.net.PacketComputer;
 import sk.x4yl0n.railcatenary.net.PacketStatus;
@@ -45,6 +51,7 @@ public class ServerActions {
 
     private static final Map<String, Long> lastPlay = new HashMap<String, Long>();
     private static int nextAudioId;
+    private int ticks;
 
     private static final class Request {
 
@@ -64,14 +71,28 @@ public class ServerActions {
     @SubscribeEvent
     public void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
+        if (++ticks % 20 == 0) {
+            for (World world : MinecraftServer.getServer().worldServers) StationData.get(world).tick(world);
+        }
         Runnable task;
         while ((task = TASKS.poll()) != null) task.run();
         Request r;
         while ((r = QUEUE.poll()) != null) {
             if (r.action instanceof PacketAction) handle(r.player, (PacketAction) r.action);
             else if (r.action instanceof PacketArm) adjust(r.player, (PacketArm) r.action);
+            else if (r.action instanceof PacketStation) StationActions.handle(r.player, (PacketStation) r.action);
+            else if (r.action instanceof PacketTool) tool(r.player, (PacketTool) r.action);
             else ComputerActions.handle(r.player, (PacketComputer) r.action);
         }
+    }
+
+    private static void tool(EntityPlayerMP p, PacketTool m) {
+        ItemStack held = p.getHeldItem();
+        if (held == null || held.getItem() != RailCatenary.wireTool) return;
+        if (!held.hasTagCompound()) held.setTagCompound(new NBTTagCompound());
+        held.getTagCompound().setInteger("type", WireType.byIndex(m.type).ordinal());
+        held.getTagCompound().setInteger("arm", m.arm == 1 ? 1 : 0);
+        held.getTagCompound().removeTag("start");
     }
 
     private static void adjust(EntityPlayerMP p, PacketArm m) {
@@ -84,7 +105,9 @@ public class ServerActions {
             || !p.canPlayerEdit(m.x, m.y, m.z, 1, p.getHeldItem())) return;
         TileEntity tile = p.worldObj.getTileEntity(m.x, m.y, m.z);
         if (tile instanceof TileArm) {
-            ((TileArm) tile).settings = m.settings.clone();
+            TileArm arm = (TileArm) tile;
+            if (m.index == 1 && arm.second != null) arm.second = m.settings.clone();
+            else arm.settings = m.settings.clone();
             tile.markDirty();
             p.worldObj.markBlockForUpdate(m.x, m.y, m.z);
         }

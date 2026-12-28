@@ -25,6 +25,9 @@ public final class RcNetwork {
         channel.registerMessage(PacketComputer.ToServer.class, PacketComputer.class, 4, Side.SERVER);
         channel.registerMessage(PacketComputer.ToClient.class, PacketComputer.class, 5, Side.CLIENT);
         channel.registerMessage(PacketArm.Handler.class, PacketArm.class, 6, Side.SERVER);
+        channel.registerMessage(PacketStation.ToServer.class, PacketStation.class, 7, Side.SERVER);
+        channel.registerMessage(PacketStation.ToClient.class, PacketStation.class, 8, Side.CLIENT);
+        channel.registerMessage(PacketTool.Handler.class, PacketTool.class, 9, Side.SERVER);
     }
 
     public static void syncDimension(World world) {

@@ -29,13 +29,7 @@ public class ItemWireTool extends Item {
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (!world.isRemote && player.isSneaking()) {
-            NBTTagCompound tag = tag(stack);
-            WireType next = WireType.byIndex((tag.getInteger("type") + 1) % WireType.SELECTABLE);
-            tag.setInteger("type", next.ordinal());
-            tag.removeTag("start");
-            say(player, "Typ vodica: " + next.label);
-        }
+        if (world.isRemote) RailCatenary.proxy.openTool();
         return stack;
     }
 
@@ -57,10 +51,10 @@ public class ItemWireTool extends Item {
             return true;
         }
         NBTTagCompound tag = tag(stack);
-        int[] s = tag.getIntArray("start"); // x, y, z, dimenzia
-        if (s.length != 4 || s[3] != world.provider.dimensionId
+        int[] s = tag.getIntArray("start"); // x, y, z, dimenzia, rameno
+        if (s.length != 5 || s[3] != world.provider.dimensionId
             || world.blockExists(s[0], s[1], s[2]) && !isConnector(world.getBlock(s[0], s[1], s[2]))) {
-            tag.setIntArray("start", new int[] { x, y, z, world.provider.dimensionId });
+            tag.setIntArray("start", new int[] { x, y, z, world.provider.dimensionId, tag.getInteger("arm") });
             say(player, "Zaciatok: " + x + " " + y + " " + z);
             return true;
         }
@@ -74,7 +68,9 @@ public class ItemWireTool extends Item {
         WireSavedData data = WireSavedData.get(world);
         WireNetwork.Result result = data.network.add(new Wire(s[0], s[1], s[2], x, y, z, type,
             tag.hasKey("sag") && type != WireType.TENSION ? tag.getDouble("sag") : -1, tag.hasKey("color") ? tag.getInteger("color") : -1,
-            tag.hasKey("width") ? tag.getFloat("width") : -1));
+            tag.hasKey("width") ? tag.getFloat("width") : -1)
+            .arms(end(world, s[0], s[1], s[2]) == Links.End.ARM ? s[4] : 0,
+                end(world, x, y, z) == Links.End.ARM ? tag.getInteger("arm") : 0));
         if (result == WireNetwork.Result.OK) {
             data.markDirty();
             tag.removeTag("start");

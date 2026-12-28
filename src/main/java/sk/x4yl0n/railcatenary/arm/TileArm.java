@@ -12,6 +12,12 @@ import sk.x4yl0n.railcatenary.core.ArmSettings;
 public class TileArm extends TileEntity {
 
     public int[] settings = ArmSettings.defaults();
+    /** Druha konzola v tom istom bloku, inak null. */
+    public int[] second;
+
+    public int[] get(int index) {
+        return index == 1 && second != null ? second : settings;
+    }
 
     @Override
     public boolean canUpdate() {
@@ -21,6 +27,7 @@ public class TileArm extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
+        second = nbt.hasKey("cfg2") ? ArmSettings.clean(nbt.getIntArray("cfg2")) : null;
         if (nbt.hasKey("cfg")) settings = ArmSettings.clean(nbt.getIntArray("cfg"));
         else if (nbt.hasKey("len")) { // konzoly z verzie 0.0.12
             settings = ArmSettings.clean(new int[] { nbt.getInteger("len"), nbt.getInteger("hei"),
@@ -32,6 +39,7 @@ public class TileArm extends TileEntity {
     public void writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
         nbt.setIntArray("cfg", settings);
+        if (second != null) nbt.setIntArray("cfg2", second);
     }
 
     @Override

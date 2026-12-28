@@ -7,7 +7,8 @@ public enum WireType {
     SINGLE("Jednoduchy vodic", 64, 0.4, 2.0f, 0x222222),
     JUMPER("Prepojovaci kabel", 16, 0.8, 2.0f, 0x151515),
     FEEDER("Napajaci kabel", 48, 1.0, 4.0f, 0x0A0A0A),
-    TENSION("Napinacie lano", 16, 0.0, 3.0f, 0x333333);
+    TENSION("Napinacie lano", 16, 0.0, 3.0f, 0x333333),
+    CONTACT("Trakcne vedenie single", 64, 0.0, 3.0f, 0x111111);
 
     public final String label;
     public final int maxLength;
@@ -22,9 +23,6 @@ public enum WireType {
         this.width = width;
         this.color = color;
     }
-
-    /** Typy, ktore hrac prepina; TENSION sa vyberie samo pri napinadle. */
-    public static final int SELECTABLE = 4;
 
     public static WireType byIndex(int i) {
         WireType[] v = values();

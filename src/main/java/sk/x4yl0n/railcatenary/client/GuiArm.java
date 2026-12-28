@@ -19,6 +19,7 @@ public class GuiArm extends GuiScreen {
 
     private final int x, y, z;
     private int[] settings;
+    private int index;
 
     GuiArm(int x, int y, int z) {
         this.x = x;
@@ -35,8 +36,12 @@ public class GuiArm extends GuiScreen {
                 settings = ItemBlockArm.read(held);
             } else {
                 TileEntity tile = mc.theWorld.getTileEntity(x, y, z);
-                settings = tile instanceof TileArm ? ((TileArm) tile).settings.clone() : ArmSettings.defaults();
+                settings = tile instanceof TileArm ? ((TileArm) tile).get(index).clone() : ArmSettings.defaults();
             }
+        }
+        TileEntity at = y < 0 ? null : mc.theWorld.getTileEntity(x, y, z);
+        if (at instanceof TileArm && ((TileArm) at).second != null) {
+            buttonList.add(new GuiButton(100, 6, 6, 80, 20, "Rameno " + (index + 1)));
         }
         for (int i = 0; i < ArmSettings.COUNT; i++) {
             buttonList.add(new GuiButton(i * 2, width / 2 - 125, 30 + i * 22, 20, 20, "-"));
@@ -46,10 +51,19 @@ public class GuiArm extends GuiScreen {
 
     @Override
     protected void actionPerformed(GuiButton button) {
+        if (button.id == 100) {
+            index = 1 - index;
+            settings = null;
+            buttonList.clear();
+            initGui();
+            return;
+        }
         int i = button.id / 2;
         settings[i] += button.id % 2 == 0 ? -1 : 1;
         settings = ArmSettings.clean(settings);
-        RcNetwork.channel.sendToServer(new PacketArm(x, y, z, settings));
+        PacketArm packet = new PacketArm(x, y, z, settings);
+        packet.index = index;
+        RcNetwork.channel.sendToServer(packet);
     }
 
     private String value(int i) {

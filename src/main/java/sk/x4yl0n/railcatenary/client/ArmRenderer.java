@@ -21,8 +21,12 @@ public class ArmRenderer extends TileEntitySpecialRenderer {
     @Override
     public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partial) {
         TileArm arm = (TileArm) tile;
-        int[] s = arm.settings;
-        int dir = arm.getBlockMetadata() & 3, length = s[ArmSettings.LENGTH];
+        render(tile, arm.settings, x, y, z);
+        if (arm.second != null) render(tile, arm.second, x, y, z);
+    }
+
+    private void render(TileEntity tile, int[] s, double x, double y, double z) {
+        int dir = tile.getBlockMetadata() & 3, length = s[ArmSettings.LENGTH];
         double tip = Arm.tip(length), top = s[ArmSettings.HEIGHT] / 2.0, level = Math.min(0.25, top / 2);
         double wall = -0.5 - inset(tile, dir); // povrch stoziara za konzolou
         double cable = 0.012 + 0.006 * s[ArmSettings.CABLE];

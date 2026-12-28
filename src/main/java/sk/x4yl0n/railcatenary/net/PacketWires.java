@@ -31,6 +31,7 @@ public class PacketWires implements IMessage {
             b.writeInt(w.x1).writeInt(w.y1).writeInt(w.z1);
             b.writeInt(w.x2).writeInt(w.y2).writeInt(w.z2);
             b.writeByte(w.type.ordinal());
+            b.writeByte(w.arm1).writeByte(w.arm2);
             b.writeDouble(w.sag).writeInt(w.color).writeFloat(w.width);
         }
     }
@@ -39,8 +40,12 @@ public class PacketWires implements IMessage {
     public void fromBytes(ByteBuf b) {
         int n = Math.min(b.readInt(), WireNetwork.MAX_WIRES);
         for (int i = 0; i < n; i++) {
-            wires.add(new Wire(b.readInt(), b.readInt(), b.readInt(), b.readInt(), b.readInt(), b.readInt(),
-                WireType.byIndex(b.readByte()), b.readDouble(), b.readInt(), b.readFloat()));
+            int x1 = b.readInt(), y1 = b.readInt(), z1 = b.readInt();
+            int x2 = b.readInt(), y2 = b.readInt(), z2 = b.readInt();
+            WireType type = WireType.byIndex(b.readByte());
+            int arm1 = b.readByte(), arm2 = b.readByte();
+            wires.add(new Wire(x1, y1, z1, x2, y2, z2, type, b.readDouble(), b.readInt(), b.readFloat())
+                .arms(arm1, arm2));
         }
     }
 

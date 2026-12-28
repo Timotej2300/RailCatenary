@@ -1,7 +1,9 @@
 package sk.x4yl0n.railcatenary.item;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Set;
 
 import net.minecraft.block.Block;
@@ -18,6 +20,7 @@ import sk.x4yl0n.railcatenary.board.BlockBoard;
 import sk.x4yl0n.railcatenary.board.BoardData;
 import sk.x4yl0n.railcatenary.board.TileBoard;
 import sk.x4yl0n.railcatenary.computer.ComputerActions;
+import sk.x4yl0n.railcatenary.station.StationData;
 
 /** Bonder: klik na pocitac, potom na tabulu. Sparuje cely spojeny displej. */
 public class ItemLinker extends Item {
@@ -36,11 +39,18 @@ public class ItemLinker extends Item {
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
         Block block = world.getBlock(x, y, z);
-        if (block != RailCatenary.computer && !(block instanceof BlockBoard)) return false;
+        if (block != RailCatenary.computer && block != RailCatenary.stationPc && block != RailCatenary.monitor
+            && !(block instanceof BlockBoard)) return false;
         if (world.isRemote) return true;
         if (!player.canPlayerEdit(x, y, z, side, stack)) return true;
         if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
         NBTTagCompound tag = stack.getTagCompound();
+        if (block == RailCatenary.stationPc) {
+            tag.setString("screen", StationData.id(x, y, z));
+            tag.setInteger("dim", world.provider.dimensionId);
+            say(player, "Počítač vybraný. Klikni na monitor alebo tabuľu.");
+            return true;
+        }
         if (block == RailCatenary.computer) {
             tag.setString("screen", ComputerActions.screenId(x, y, z));
             tag.setInteger("dim", world.provider.dimensionId);
@@ -51,33 +61,54 @@ public class ItemLinker extends Item {
             say(player, "Najprv klikni bonderom na počítač.");
             return true;
         }
-        int count = link(world, block, x, y, z, tag.getString("screen"));
-        BoardData.get(world).changed(world, tag.getString("screen"));
-        say(player, "Spárované bloky: " + count + ". V počítači použi rc.train(...)");
+        String screen = tag.getString("screen");
+        if (block == RailCatenary.monitor) {
+            if (!screen.startsWith("~")) {
+                say(player, "Monitor patrí k dispečerskému počítaču.");
+                return true;
+            }
+            StationData data = StationData.get(world);
+            data.monitors.put(x + "," + y + "," + z, screen);
+            data.markDirty();
+            say(player, "Monitor prepojený.");
+            return true;
+        }
+        int count = 0;
+        for (TileBoard tile : connected(world, x, y, z)) {
+            tile.station = screen;
+            tile.markDirty();
+            if (screen.startsWith("~") && tile.label.length() > 0) {
+                StationData data = StationData.get(world);
+                data.system(screen).addLabel(tile.label);
+                data.markDirty();
+            }
+            world.markBlockForUpdate(tile.xCoord, tile.yCoord, tile.zCoord);
+            count++;
+        }
+        BoardData.get(world).changed(world, screen);
+        say(player, "Spárované bloky: " + count);
         return true;
     }
 
-    private static int link(World world, Block block, int x, int y, int z, String screen) {
-        int meta = world.getBlockMetadata(x, y, z), count = 0;
+    /** Vsetky susedne tabule rovnakeho typu a smeru, najviac 64. */
+    static List<TileBoard> connected(World world, int x, int y, int z) {
+        Block block = world.getBlock(x, y, z);
+        int meta = world.getBlockMetadata(x, y, z);
+        List<TileBoard> out = new ArrayList<TileBoard>();
         Set<String> seen = new HashSet<String>();
         LinkedList<int[]> queue = new LinkedList<int[]>();
         queue.add(new int[] { x, y, z });
-        while (!queue.isEmpty() && count < 64) {
+        while (!queue.isEmpty() && out.size() < 64) {
             int[] p = queue.removeFirst();
             if (!seen.add(p[0] + "," + p[1] + "," + p[2]) || !world.blockExists(p[0], p[1], p[2])
                 || world.getBlock(p[0], p[1], p[2]) != block || world.getBlockMetadata(p[0], p[1], p[2]) != meta) {
                 continue;
             }
             TileEntity tile = world.getTileEntity(p[0], p[1], p[2]);
-            if (tile instanceof TileBoard) {
-                ((TileBoard) tile).station = screen;
-                tile.markDirty();
-                world.markBlockForUpdate(p[0], p[1], p[2]);
-                count++;
-            }
+            if (tile instanceof TileBoard) out.add((TileBoard) tile);
             for (int[] s : SIDES) queue.add(new int[] { p[0] + s[0], p[1] + s[1], p[2] + s[2] });
         }
-        return count;
+        return out;
     }
 
     private static void say(EntityPlayer player, String text) {

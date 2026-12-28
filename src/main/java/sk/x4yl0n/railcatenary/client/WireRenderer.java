@@ -46,8 +46,8 @@ public class WireRenderer {
         for (Wire w : current) {
             double mx = (w.x1 + w.x2) / 2.0 - cx, mz = (w.z1 + w.z2) / 2.0 - cz;
             if (mx * mx + mz * mz > RANGE * RANGE) continue;
-            double[][] a = ends(world, w.x1, w.y1, w.z1, cx, cy, cz);
-            double[][] b = ends(world, w.x2, w.y2, w.z2, cx, cy, cz);
+            double[][] a = ends(world, w.x1, w.y1, w.z1, w.arm1, cx, cy, cz);
+            double[][] b = ends(world, w.x2, w.y2, w.z2, w.arm2, cx, cy, cz);
             double r = 0.007 * w.width; // polomer v blokoch
             if (w.type == WireType.DOUBLE_CONTACT) catenary(w, a[0], b[0], a, b, r);
             else if (w.type == WireType.TENSION) {
@@ -56,6 +56,8 @@ public class WireRenderer {
                 double[][] pulley = first ? a : b, other = first ? b : a;
                 curve(pulley[0], other[0], 0, r, w.color);
                 curve(pulley[0], other[1], 0, r, w.color);
+            } else if (w.type == WireType.CONTACT) {
+                curve(a[a[2] != null ? 1 : 0], b[b[2] != null ? 1 : 0], w.sag, r, w.color);
             } else {
                 // prepojka sa napaja na trolejovy drot, ostatne na nosne lano
                 int level = w.type == WireType.JUMPER ? 1 : 0;
@@ -67,11 +69,12 @@ public class WireRenderer {
     }
 
     /** {horny bod, dolny bod, znacka konzoly alebo null}, relativne ku kamere. */
-    private static double[][] ends(World world, int x, int y, int z, double cx, double cy, double cz) {
+    private static double[][] ends(World world, int x, int y, int z, int index,
+        double cx, double cy, double cz) {
         double px = x + 0.5 - cx, py = y + 0.5 - cy, pz = z + 0.5 - cz;
         TileEntity tile = world.blockExists(x, y, z) ? world.getTileEntity(x, y, z) : null;
         if (tile instanceof TileArm) {
-            int[] s = ((TileArm) tile).settings;
+            int[] s = ((TileArm) tile).get(index);
             int dir = tile.getBlockMetadata() & 3;
             double[] top = Arm.top(dir, s[ArmSettings.LENGTH], s[ArmSettings.HEIGHT]);
             double[] low = Arm.contact(dir, s[ArmSettings.LENGTH], ArmSettings.signedStagger(s));

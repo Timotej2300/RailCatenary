@@ -60,6 +60,38 @@ public class CoreTests {
         check(cfg[0] == 6 && cfg[1] == 1 && cfg.length == ArmSettings.COUNT && cfg[ArmSettings.CABLE] == 3, "arm cfg");
         check(ArmSettings.signedStagger(cfg) == -3, "mirror");
 
+        StationSystem st = new StationSystem();
+        check(StationSystem.label("Nast1").equals("N1") && StationSystem.label("kol 60").equals("K60"), "label");
+        check(StationSystem.label("Nast31") == null && StationSystem.label("Kol61") == null, "label limits");
+        check(st.execute(0, "station", "1", "Praha hl.n.").startsWith("Stanica"), "station");
+        st.execute(0, "station", "2", "Vrsovice");
+        String[] mk = { "create", "221", "CD", "EC", "3", "Zilina", "1,2", "15:02", "Loko,1.1,2.2,Rest.3" };
+        check(st.execute(0, mk.clone()).startsWith("Vlak"), "create");
+        check(st.execute(0, mk.clone()).contains("uz existuje"), "duplicate");
+        check(st.execute(0, "create", "5", "CD", "R", "0", "Brno", "9", "10:00", "").startsWith("Chyba"), "via id");
+        st.execute(0, "create", "100", "CD", "Os", "1", "Kolin", "", "06:00", "");
+        check(st.rows("").isEmpty(), "board empty until added");
+        st.execute(0, "board", "221");
+        st.execute(0, "board", "100");
+        check(st.rows("").get(0)[2].equals("100") && st.rows("").get(1)[5].equals("Praha hl.n.,Vrsovice"), "sort");
+        check(st.execute(0, "assign", "221", "1", "2").startsWith("Chyba"), "needs board");
+        st.addLabel("N1");
+        check(!st.execute(0, "assign", "221", "1", "2").startsWith("Chyba") && st.rows("N1").size() == 1
+            && st.rows("K2").size() == 1, "assign");
+        st.execute(0, "delay", "221", "10");
+        check(st.rows("N1").get(0)[9].equals("10"), "delay");
+        st.execute(0, "delay", "221", "0");
+        check(st.rows("N1").get(0)[9].equals(""), "delay cleared");
+        st.execute(0, "cancel", "100");
+        check(st.rows("").get(1)[2].equals("100") && st.rows("").get(1)[10].equals("Z"), "cancel last");
+        st.execute(0, "depart", "221");
+        check(!st.tick(59000) && st.tick(60000) && st.rows("N1").isEmpty(), "depart after minute");
+        check(st.tick(300000) && st.rows("").isEmpty(), "cancel expires");
+        StationSystem back = new StationSystem();
+        for (String[] rec : st.save()) back.load(rec);
+        check(back.summary().equals(st.summary()), "persist");
+        check(StationSystem.cars("Loko,1.1.,2.2,Rest.3").get(3)[1].equals("R"), "cars");
+
         PowerDevice q = new PowerDevice("Q1", PowerDevice.Kind.BREAKER, null);
         PowerDevice d = new PowerDevice("QS1", PowerDevice.Kind.DISCONNECTOR, q);
         check(d.close() == null && q.close() == null, "sequence");

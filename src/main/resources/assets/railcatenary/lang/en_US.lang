@@ -15,3 +15,6 @@ tile.railcatenary.tensioner.name=Tensioning Device
 tile.railcatenary.speaker.name=Station Speaker
 tile.railcatenary.arm.name=Adjustable Cantilever
 item.railcatenary.linker.name=Screen Linker
+tile.railcatenary.station_pc.name=Dispatch Computer
+tile.railcatenary.monitor.name=Dispatch Monitor
+item.railcatenary.renamer.name=Renamer

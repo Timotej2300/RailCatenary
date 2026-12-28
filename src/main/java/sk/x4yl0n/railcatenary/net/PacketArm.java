@@ -9,7 +9,7 @@ import sk.x4yl0n.railcatenary.rccs.ServerActions;
 
 public class PacketArm implements IMessage {
 
-    public int x, y, z;
+    public int x, y, z, index;
     public int[] settings = ArmSettings.defaults();
 
     public PacketArm() {}
@@ -23,7 +23,7 @@ public class PacketArm implements IMessage {
 
     @Override
     public void toBytes(ByteBuf b) {
-        b.writeInt(x).writeInt(y).writeInt(z);
+        b.writeInt(x).writeInt(y).writeInt(z).writeInt(index);
         for (int v : settings) b.writeByte(v);
     }
 
@@ -32,6 +32,7 @@ public class PacketArm implements IMessage {
         x = b.readInt();
         y = b.readInt();
         z = b.readInt();
+        index = b.readInt();
         for (int i = 0; i < ArmSettings.COUNT; i++) settings[i] = b.readByte();
         settings = ArmSettings.clean(settings);
     }

@@ -15,3 +15,6 @@ tile.railcatenary.tensioner.name=Napínacie zariadenie
 tile.railcatenary.speaker.name=Staničný reproduktor
 tile.railcatenary.arm.name=Nastaviteľná konzola
 item.railcatenary.linker.name=Bonder (párovanie tabúľ)
+tile.railcatenary.station_pc.name=Dispečerský počítač
+tile.railcatenary.monitor.name=Dispečerský monitor
+item.railcatenary.renamer.name=Renamer

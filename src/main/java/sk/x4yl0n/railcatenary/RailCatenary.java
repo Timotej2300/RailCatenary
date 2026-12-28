@@ -28,6 +28,8 @@ import sk.x4yl0n.railcatenary.board.TileBoard;
 import sk.x4yl0n.railcatenary.computer.BlockComputer;
 import sk.x4yl0n.railcatenary.item.ItemBlueprint;
 import sk.x4yl0n.railcatenary.item.ItemLinker;
+import sk.x4yl0n.railcatenary.item.ItemRenamer;
+import sk.x4yl0n.railcatenary.station.BlockStation;
 import sk.x4yl0n.railcatenary.item.ItemWireTool;
 import sk.x4yl0n.railcatenary.rccs.BlockConsole;
 import sk.x4yl0n.railcatenary.rccs.BlockSpeaker;
@@ -58,7 +60,8 @@ public class RailCatenary {
 
     public static Item wireTool;
     public static Block mastConcrete, mastSteel, mastLattice, connector, cantilever, console, computer, tensioner, speaker, arm;
-    public static Item linker;
+    public static Item linker, renamer;
+    public static Block stationPc, monitor;
     public static Item blueprint;
     public static AnnouncementLibrary announcements;
     public static File sounds, projects;
@@ -102,6 +105,13 @@ public class RailCatenary {
         GameRegistry.registerTileEntity(TileArm.class, MODID + ":arm");
         linker = new ItemLinker();
         GameRegistry.registerItem(linker, "linker");
+
+        stationPc = new BlockStation("station_pc", false);
+        GameRegistry.registerBlock(stationPc, "station_pc");
+        monitor = new BlockStation("monitor", true);
+        GameRegistry.registerBlock(monitor, "monitor");
+        renamer = new ItemRenamer();
+        GameRegistry.registerItem(renamer, "renamer");
 
         File folder = new File(event.getModConfigurationDirectory(), "RailCatenary/Hlasenia");
         folder.mkdirs();

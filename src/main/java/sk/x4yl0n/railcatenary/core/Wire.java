@@ -6,6 +6,8 @@ public final class Wire {
     public final WireType type;
 
     public final double sag;
+    /** Ktora konzola v bloku (0 alebo 1) na oboch koncoch. */
+    public int arm1, arm2;
     public final int color;
     public final float width;
 
@@ -23,6 +25,12 @@ public final class Wire {
         this.type = type;
     }
 
+    public Wire arms(int first, int second) {
+        arm1 = first;
+        arm2 = second;
+        return this;
+    }
+
     public double length() {
         double dx = (double) x2 - x1, dy = (double) y2 - y1, dz = (double) z2 - z1;
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -34,7 +42,9 @@ public final class Wire {
 
     /** Rovnaka dvojica konektorov bez ohladu na smer a typ. */
     public boolean sameEnds(Wire o) {
-        return o.touches(x1, y1, z1) && o.touches(x2, y2, z2);
+        if (!o.touches(x1, y1, z1) || !o.touches(x2, y2, z2)) return false;
+        boolean same = o.x1 == x1 && o.y1 == y1 && o.z1 == z1;
+        return arm1 == (same ? o.arm1 : o.arm2) && arm2 == (same ? o.arm2 : o.arm1);
     }
 
     /** Bod na vodici, t v <0,1>, relativne k stredu prveho konektora. Priehyb je parabola. */

@@ -10,10 +10,14 @@ import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 
+import sk.x4yl0n.railcatenary.station.StationData;
+
 /** Netickuje; riadky pridu klientovi v popisnom pakete. */
 public class TileBoard extends TileEntity {
 
     public String station = "";
+    /** N3 = nastupiste 3, K5 = kolaj 5, prazdne = odchodova. */
+    public String label = "";
     /** Iba na klientovi. */
     public List<String> rows = new ArrayList<String>();
 
@@ -31,18 +35,31 @@ public class TileBoard extends TileEntity {
     public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
         station = nbt.getString("station");
+        label = nbt.getString("label");
     }
 
     @Override
     public void writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
         nbt.setString("station", station);
+        nbt.setString("label", label);
     }
 
     @Override
     public Packet getDescriptionPacket() {
         NBTTagCompound nbt = new NBTTagCompound();
         nbt.setString("station", station);
+        nbt.setString("label", label);
+        if (station.startsWith("~")) { // dispecersky pocitac
+            nbt.setInteger("bg", 0x0A3FB4);
+            nbt.setInteger("fg", 0xFFFFFF);
+            int n = 0;
+            for (String[] r : StationData.get(worldObj).system(station).rows(label)) {
+                if (n == 24) break;
+                nbt.setString("r" + n++, join(r));
+            }
+            return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, nbt);
+        }
         String[] design = BoardData.get(worldObj).timetable.design(station);
         nbt.setInteger("bg", Integer.parseInt(design[0], 16));
         nbt.setInteger("fg", Integer.parseInt(design[1], 16));
@@ -52,17 +69,22 @@ public class TileBoard extends TileEntity {
         int n = 0;
         for (String[] r : all) {
             if (n == limit) break;
-            StringBuilder line = new StringBuilder(r[0]);
-            for (int i = 1; i < r.length; i++) line.append('\t').append(r[i]);
-            nbt.setString("r" + n++, line.toString());
+            nbt.setString("r" + n++, join(r));
         }
         return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, nbt);
+    }
+
+    private static String join(String[] r) {
+        StringBuilder line = new StringBuilder(r[0]);
+        for (int i = 1; i < r.length; i++) line.append('\t').append(r[i]);
+        return line.toString();
     }
 
     @Override
     public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity packet) {
         NBTTagCompound nbt = packet.func_148857_g();
         station = nbt.getString("station");
+        label = nbt.getString("label");
         List<String> next = new ArrayList<String>();
         for (int i = 0; nbt.hasKey("r" + i); i++) next.add(nbt.getString("r" + i));
         if (!next.equals(rows)) changed = System.currentTimeMillis();
