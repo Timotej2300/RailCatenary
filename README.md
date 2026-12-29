@@ -1,11 +1,11 @@
-# RailCatenary CZ/SK 0.0.16-ALPHA
+# RailCatenary CZ/SK 0.0.17-ALPHA
 Autor: **X4yl0n** · Minecraft 1.7.10, Forge 10.13.4.1614
 
 ## Zostavenie
 Potrebuješ internet a JDK 25 na spustenie Gradle (mod sa kompiluje pre Javu 8).
 
-    Windows:     set VERSION=0.0.16-ALPHA && gradlew.bat build
-    Linux/macOS: VERSION=0.0.16-ALPHA ./gradlew build
+    Windows:     set VERSION=0.0.17-ALPHA && gradlew.bat build
+    Linux/macOS: VERSION=0.0.17-ALPHA ./gradlew build
 
 Výsledok je v `build/libs/` (do hry daj jar bez prípony -dev/-sources). Spustenie vo vývoji: `./gradlew runClient`.
 Bez lokálnej inštalácie: nahraj priečinok na GitHub, workflow `build` vytvorí jar.

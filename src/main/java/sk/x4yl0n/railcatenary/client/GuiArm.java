@@ -14,7 +14,9 @@ import sk.x4yl0n.railcatenary.net.RcNetwork;
 /** y < 0 znamena nastavenie predmetu v ruke (pred polozenim). */
 public class GuiArm extends GuiScreen {
 
-    private static final String[] NAMES = { "Vzdialenosť drôtu od stožiara", "Výška uchytenia",
+    /** Tlacidla vzdialenosti v desatinach bloku, v poradi zlava doprava. */
+    private static final int[] STEPS = { -1, -5, -10, 1, 5, 10 };
+    private static final String[] NAMES = { "Od stožiara", "Výška uchytenia",
         "Drôt od osi koľaje", "Orientácia ramena", "Dĺžka ramena", "Typ ramena", "Izolátor", "Hrúbka lanka" };
 
     private final int x, y, z;
@@ -43,7 +45,13 @@ public class GuiArm extends GuiScreen {
         if (at instanceof TileArm && ((TileArm) at).second != null) {
             buttonList.add(new GuiButton(100, 6, 6, 80, 20, "Rameno " + (index + 1)));
         }
-        for (int i = 0; i < ArmSettings.COUNT; i++) {
+        for (int i = 0; i < STEPS.length; i++) {
+            int left = i < 3 ? width / 2 - 185 + i * 32 : width / 2 + 92 + (i - 3) * 32;
+            String label = (STEPS[i] > 0 ? "+" : "-") + (Math.abs(STEPS[i]) == 10 ? "1" : "0." + Math.abs(STEPS[i]));
+            buttonList.add(new GuiButton(200 + i, left, 30, 30, 20, label));
+        }
+        // prvy riadok (vzdialenost) ma vlastne tlacidla
+        for (int i = 1; i < ArmSettings.COUNT; i++) {
             buttonList.add(new GuiButton(i * 2, width / 2 - 125, 30 + i * 22, 20, 20, "-"));
             buttonList.add(new GuiButton(i * 2 + 1, width / 2 + 105, 30 + i * 22, 20, 20, "+"));
         }
@@ -58,8 +66,8 @@ public class GuiArm extends GuiScreen {
             initGui();
             return;
         }
-        int i = button.id / 2;
-        settings[i] += button.id % 2 == 0 ? -1 : 1;
+        if (button.id >= 200) settings[ArmSettings.LENGTH] += STEPS[button.id - 200];
+        else settings[button.id / 2] += button.id % 2 == 0 ? -1 : 1;
         settings = ArmSettings.clean(settings);
         PacketArm packet = new PacketArm(x, y, z, settings);
         packet.index = index;
@@ -68,7 +76,7 @@ public class GuiArm extends GuiScreen {
 
     private String value(int i) {
         int v = settings[i];
-        if (i == ArmSettings.LENGTH) return v + " bl.";
+        if (i == ArmSettings.LENGTH) return v / 10.0 + " bl.";
         if (i == ArmSettings.HEIGHT) return v / 2.0 + " bl.";
         if (i == ArmSettings.STAGGER || i == ArmSettings.ARM_LENGTH) return v / 10.0 + " bl.";
         if (i == ArmSettings.SIDE) return v == 0 ? "LEFT" : "RIGHT";

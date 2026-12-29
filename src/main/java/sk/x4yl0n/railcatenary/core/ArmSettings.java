@@ -5,9 +5,9 @@ public final class ArmSettings {
     /** Indexy. SIDE 0 = LEFT, 1 = RIGHT. */
     public static final int LENGTH = 0, HEIGHT = 1, STAGGER = 2, SIDE = 3, ARM_LENGTH = 4, ARM_TYPE = 5,
         INSULATOR = 6, CABLE = 7, COUNT = 8;
-    private static final int[] MIN = { 1, 1, 0, 0, 5, 0, 0, 1 };
-    private static final int[] MAX = { 12, 6, 5, 1, 20, 2, 2, 5 };
-    private static final int[] DEFAULT = { 3, 3, 2, 0, 10, 0, 0, 3 };
+    private static final int[] MIN = { 5, 1, 0, 0, 5, 0, 0, 1 };
+    private static final int[] MAX = { 50, 6, 5, 1, 20, 2, 2, 5 };
+    private static final int[] DEFAULT = { 30, 3, 2, 0, 10, 0, 0, 3 };
 
     public static int[] defaults() { return DEFAULT.clone(); }
 
@@ -18,6 +18,14 @@ public final class ArmSettings {
             out[i] = Math.max(MIN[i], Math.min(MAX[i], in[i]));
         }
         return out;
+    }
+
+    /** Nastavenia do verzie 0.0.16 mali vzdialenost v celych blokoch, teraz je v desatinach. */
+    public static int[] upgrade(int[] old) {
+        if (old == null || old.length == 0) return defaults();
+        int[] copy = old.clone();
+        copy[LENGTH] *= 10;
+        return clean(copy);
     }
 
     /** Vychylenie drotu od osi so znamienkom podla strany. */

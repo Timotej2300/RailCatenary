@@ -36,7 +36,7 @@ public class ItemBlockArm extends ItemBlock {
             int[] added = read(stack);
             // rovnake ramena by sa prekryvali
             if (added[ArmSettings.LENGTH] == arm.settings[ArmSettings.LENGTH]) {
-                added[ArmSettings.LENGTH] += added[ArmSettings.LENGTH] > 4 ? -2 : 2;
+                added[ArmSettings.LENGTH] += added[ArmSettings.LENGTH] > 30 ? -15 : 15;
             }
             arm.second = ArmSettings.clean(added);
             arm.markDirty();
@@ -48,11 +48,13 @@ public class ItemBlockArm extends ItemBlock {
 
     public static int[] read(ItemStack stack) {
         if (stack == null || !stack.hasTagCompound()) return ArmSettings.defaults();
-        return ArmSettings.clean(stack.getTagCompound().getIntArray("cfg"));
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag.hasKey("arm")) return ArmSettings.clean(tag.getIntArray("arm"));
+        return tag.hasKey("cfg") ? ArmSettings.upgrade(tag.getIntArray("cfg")) : ArmSettings.defaults();
     }
 
     public static void write(ItemStack stack, int[] settings) {
         if (!stack.hasTagCompound()) stack.setTagCompound(new NBTTagCompound());
-        stack.getTagCompound().setIntArray("cfg", ArmSettings.clean(settings));
+        stack.getTagCompound().setIntArray("arm", ArmSettings.clean(settings));
     }
 }

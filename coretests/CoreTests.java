@@ -50,14 +50,14 @@ public class CoreTests {
                 check(right == 0 && down == 0 ? s != null && s[0] == 4 && s[1] == 2 : s == null, "screen");
             }
         }
-        check(Arm.top(3, 3, 4)[0] == 2.5 && Arm.top(3, 3, 4)[1] == 2 && Arm.contact(0, 2, 5)[2] == 1.5, "arm");
+        check(Arm.top(3, 30, 4)[0] == 2.5 && Arm.top(3, 30, 4)[1] == 2 && Arm.contact(0, 20, 5)[2] == 1.5, "arm");
 
         check(Links.resolve(Links.End.TENSIONER, Links.End.ARM, WireType.SINGLE) == WireType.TENSION, "tension");
         check(Links.resolve(Links.End.TENSIONER, Links.End.TENSIONER, WireType.SINGLE) == null, "two tensioners");
         check(Links.resolve(Links.End.ARM, Links.End.INSULATOR, WireType.TENSION) == null, "tension needs device");
         check(Links.resolve(Links.End.ARM, Links.End.ARM, WireType.DOUBLE_CONTACT) == WireType.DOUBLE_CONTACT, "main");
         int[] cfg = ArmSettings.clean(new int[] { 99, 0, 3, 1 });
-        check(cfg[0] == 12 && cfg[1] == 1 && cfg.length == ArmSettings.COUNT && cfg[ArmSettings.CABLE] == 3, "arm cfg");
+        check(cfg[0] == 50 && cfg[1] == 1 && cfg.length == ArmSettings.COUNT && cfg[ArmSettings.CABLE] == 3, "arm cfg");
         check(ArmSettings.signedStagger(cfg) == -3, "mirror");
 
         StationSystem st = new StationSystem();
@@ -123,6 +123,9 @@ public class CoreTests {
         check(zero.rows("K0").isEmpty(), "unassigned not on track 0");
         check(!zero.execute(0, "assign", "7", "1", "0").startsWith("Chyba") && zero.rows("K0").size() == 1
             && zero.rows("K0").get(0)[8].equals("0"), "track zero");
+
+        check(ArmSettings.upgrade(new int[] { 3, 3 })[0] == 30 && ArmSettings.upgrade(new int[] { 12 })[0] == 50,
+            "old arm length");
 
         PowerDevice q = new PowerDevice("Q1", PowerDevice.Kind.BREAKER, null);
         PowerDevice d = new PowerDevice("QS1", PowerDevice.Kind.DISCONNECTOR, q);
