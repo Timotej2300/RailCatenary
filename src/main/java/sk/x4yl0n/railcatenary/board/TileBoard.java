@@ -12,7 +12,9 @@ import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 
+import sk.x4yl0n.railcatenary.core.TramSystem;
 import sk.x4yl0n.railcatenary.station.StationData;
+import sk.x4yl0n.railcatenary.tram.TramData;
 
 /** Netickuje; riadky pridu klientovi v popisnom pakete. */
 public class TileBoard extends TileEntity {
@@ -26,7 +28,9 @@ public class TileBoard extends TileEntity {
     public int background = 0x0A3FB4, text = 0xFFFFFF;
     public String title = "";
     /** Cas poslednej zmeny na klientovi, pre animaciu. */
-    public long changed;
+    public long changed, received;
+    public boolean off;
+    public String notice = "";
 
     /** Nacitane tabule na serveri. World.loadedTileEntityList netikajuce bloky neobsahuje. */
     public static final Set<TileBoard> LOADED = new HashSet<TileBoard>();
@@ -72,6 +76,10 @@ public class TileBoard extends TileEntity {
         NBTTagCompound nbt = new NBTTagCompound();
         nbt.setString("station", station);
         nbt.setString("label", label);
+        if (((BlockBoard) getBlockType()).tram) {
+            describeTram(nbt);
+            return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, nbt);
+        }
         if (station.startsWith("~")) { // dispecersky pocitac
             nbt.setInteger("bg", 0x0A3FB4);
             nbt.setInteger("fg", 0xFFFFFF);
@@ -96,6 +104,21 @@ public class TileBoard extends TileEntity {
         return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, nbt);
     }
 
+    /** label elektrickovej tabule je "nazov|nastupiste". */
+    private void describeTram(NBTTagCompound nbt) {
+        int split = label.indexOf('|');
+        if (split < 0) return;
+        String name = label.substring(0, split), platform = label.substring(split + 1);
+        nbt.setString("title", name);
+        if (!station.startsWith("!")) return;
+        TramSystem system = TramData.get(worldObj).system(station);
+        long now = System.currentTimeMillis();
+        List<String[]> all = system.board(name, platform, now);
+        nbt.setBoolean("off", all == null);
+        nbt.setString("notice", system.notice(name, platform, now));
+        for (int i = 0; all != null && i < all.size(); i++) nbt.setString("r" + i, join(all.get(i)));
+    }
+
     private static String join(String[] r) {
         StringBuilder line = new StringBuilder(r[0]);
         for (int i = 1; i < r.length; i++) line.append('\t').append(r[i]);
@@ -114,6 +137,9 @@ public class TileBoard extends TileEntity {
         background = nbt.getInteger("bg");
         text = nbt.getInteger("fg");
         title = nbt.getString("title");
+        off = nbt.getBoolean("off");
+        notice = nbt.getString("notice");
+        received = System.currentTimeMillis();
     }
 
     @Override

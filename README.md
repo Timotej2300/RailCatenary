@@ -1,11 +1,11 @@
-# RailCatenary CZ/SK 0.0.17-ALPHA
+# RailCatenary CZ/SK 0.0.18-ALPHA
 Autor: **X4yl0n** · Minecraft 1.7.10, Forge 10.13.4.1614
 
 ## Zostavenie
 Potrebuješ internet a JDK 25 na spustenie Gradle (mod sa kompiluje pre Javu 8).
 
-    Windows:     set VERSION=0.0.17-ALPHA && gradlew.bat build
-    Linux/macOS: VERSION=0.0.17-ALPHA ./gradlew build
+    Windows:     set VERSION=0.0.18-ALPHA && gradlew.bat build
+    Linux/macOS: VERSION=0.0.18-ALPHA ./gradlew build
 
 Výsledok je v `build/libs/` (do hry daj jar bez prípony -dev/-sources). Spustenie vo vývoji: `./gradlew runClient`.
 Bez lokálnej inštalácie: nahraj priečinok na GitHub, workflow `build` vytvorí jar.
@@ -69,6 +69,13 @@ Wire Tool: pravý klik do vzduchu otvorí výber kábla. Druhá konzola: klik ko
 Wire Tool (klik do vzduchu): Live mód. Pretrhnutie je náhodné (config `live.meanMinutes`) alebo `/rc break`.
 Oprava: opravárenským nástrojom klikni na oba konce, potom Wire Toolom natiahni nový drôt.
 Elektroskriňa: Wire Toolom ju spoj s konzolou. Po oprave ju pravým klikom nástrojom zapni.
+
+## Električky (0.0.18)
+1. Električkový počítač zapni, bonderom prepoj monitor a tabule.
+2. Na monitore vytvor konečné, prípadne typy, a potom linky.
+3. Renamer premenovaný v nákove napr. Hlavní-Nádraží.1.A, klik na tabuľu; do četu príde kód zastávky.
+4. Vodič po odchode: `/rc tram exit <kód>`. Stanice na monitore: predchádzajúca zastávka a čas od nej.
+Semafor: body zvislo voľno, vodorovne stoj; prepína sa sám po 20 až 40 sekundách.
 
 ## Nové 3 fázy
 1. Kód hotový: modely stožiarov, portály, napínanie, nastavenie vodičov.

@@ -44,8 +44,10 @@ public class BoardRenderer extends TileEntitySpecialRenderer {
         TileBoard data = linked((TileBoard) tile, r, size);
 
         boolean system = data.station.startsWith("~");
+        if (block.tram) system = false;
         boolean table = block.rows > 3;
         int w = Math.max(64 * size[0], system ? (data.label.length() == 0 ? 256 : 192) : table ? 220 : 120);
+        if (block.tram) w = Math.max(64 * size[0], 200);
         float scale = (float) size[0] / w;
         int h = (int) (size[1] / scale);
 
@@ -57,9 +59,10 @@ public class BoardRenderer extends TileEntitySpecialRenderer {
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
         GL11.glDisable(GL11.GL_LIGHTING);
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
-        Gui.drawRect(1, 1, w - 1, h - 1, 0xFF000000 | data.background);
+        if (!block.tram) Gui.drawRect(1, 1, w - 1, h - 1, 0xFF000000 | data.background);
         GL11.glTranslatef(0F, 0F, 0.3F);
-        if (system) new SystemScreen(func_147498_b()).draw(data, w, h);
+        if (block.tram) new TramScreen(func_147498_b()).draw(data, w, h);
+        else if (system) new SystemScreen(func_147498_b()).draw(data, w, h);
         else if (table) table(data, w, h);
         else next(data, w, h);
         GL11.glPopAttrib();

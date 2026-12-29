@@ -37,6 +37,7 @@ import sk.x4yl0n.railcatenary.core.WireType;
 import sk.x4yl0n.railcatenary.power.LineFaults;
 import sk.x4yl0n.railcatenary.station.StationActions;
 import sk.x4yl0n.railcatenary.station.StationData;
+import sk.x4yl0n.railcatenary.tram.TramData;
 import sk.x4yl0n.railcatenary.net.PacketAudio;
 import sk.x4yl0n.railcatenary.net.PacketComputer;
 import sk.x4yl0n.railcatenary.net.PacketStatus;
@@ -75,6 +76,7 @@ public class ServerActions {
         if (++ticks % 20 == 0) {
             for (World world : MinecraftServer.getServer().worldServers) {
                 StationData.get(world).tick(world);
+                TramData.get(world).tick(world);
                 LineFaults.randomBreak(world);
             }
         }

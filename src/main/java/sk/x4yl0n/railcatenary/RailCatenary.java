@@ -32,6 +32,7 @@ import sk.x4yl0n.railcatenary.item.ItemRenamer;
 import sk.x4yl0n.railcatenary.power.BlockCabinet;
 import sk.x4yl0n.railcatenary.power.ItemRepairTool;
 import sk.x4yl0n.railcatenary.station.BlockStation;
+import sk.x4yl0n.railcatenary.tram.BlockSignal;
 import sk.x4yl0n.railcatenary.item.ItemWireTool;
 import sk.x4yl0n.railcatenary.rccs.BlockConsole;
 import sk.x4yl0n.railcatenary.rccs.BlockSpeaker;
@@ -63,7 +64,7 @@ public class RailCatenary {
     public static Item wireTool;
     public static Block mastConcrete, mastSteel, mastLattice, connector, cantilever, console, computer, tensioner, speaker, arm;
     public static Item linker, renamer;
-    public static Block stationPc, monitor, cabinet;
+    public static Block stationPc, monitor, cabinet, tramPc;
     public static Item repairTool;
     /** Priemerny cas do pretrhnutia jedneho live vodica v minutach, 0 = iba prikazom. */
     public static int breakMinutes;
@@ -124,6 +125,16 @@ public class RailCatenary {
         GameRegistry.registerBlock(cabinet, "cabinet");
         repairTool = new ItemRepairTool();
         GameRegistry.registerItem(repairTool, "repair_tool");
+
+        tramPc = new BlockStation("tram_pc", false);
+        GameRegistry.registerBlock(tramPc, "tram_pc");
+        for (boolean both : new boolean[] { false, true }) {
+            String name = both ? "tram_board_double" : "tram_board";
+            BlockBoard board = new BlockBoard(name, 5, both);
+            board.tram = true;
+            GameRegistry.registerBlock(board, name);
+        }
+        GameRegistry.registerBlock(new BlockSignal(), "tram_signal");
 
         File folder = new File(event.getModConfigurationDirectory(), "RailCatenary/Hlasenia");
         folder.mkdirs();

@@ -20,3 +20,7 @@ tile.railcatenary.monitor.name=Dispatch Monitor
 item.railcatenary.renamer.name=Renamer
 tile.railcatenary.cabinet.name=Power Cabinet
 item.railcatenary.repair_tool.name=Repair Tool
+tile.railcatenary.tram_pc.name=Tram Computer
+tile.railcatenary.tram_board.name=Tram Board
+tile.railcatenary.tram_board_double.name=Double-sided Tram Board
+tile.railcatenary.tram_signal.name=Tram Signal

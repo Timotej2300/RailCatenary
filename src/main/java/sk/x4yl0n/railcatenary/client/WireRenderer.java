@@ -24,7 +24,15 @@ import sk.x4yl0n.railcatenary.core.WireType;
 /** Kresli vodice bez entit. Zoznam sa nemeni, iba sa cely vymiena. */
 public class WireRenderer {
 
-    private static final double RANGE = 160;
+    private static final double RANGE = 128, DETAIL = 48, REBUILD_MOVE = 16;
+    private static final long REFRESH_MS = 4000;
+
+    /** Zoznam sa zostavi iba pri zmene; kazdu snimku sa len vykresli. */
+    private int list;
+    private List<Wire> built;
+    private int builtVersion;
+    private long builtAt;
+    private double ox, oy, oz;
 
     volatile List<Wire> wires = Collections.emptyList();
 
@@ -39,19 +47,47 @@ public class WireRenderer {
         double cy = view.lastTickPosY + (view.posY - view.lastTickPosY) * pt;
         double cz = view.lastTickPosZ + (view.posZ - view.lastTickPosZ) * pt;
 
+        long now = System.currentTimeMillis();
+        boolean rebuild = list == 0 || built != current || builtVersion != TileArm.clientVersion
+            || now - builtAt > REFRESH_MS || Math.abs(cx - ox) > REBUILD_MOVE || Math.abs(cz - oz) > REBUILD_MOVE
+            || Math.abs(cy - oy) > REBUILD_MOVE;
+        if (rebuild) {
+            if (list == 0) list = GL11.glGenLists(1);
+            built = current;
+            builtVersion = TileArm.clientVersion;
+            builtAt = now;
+            ox = Math.floor(cx);
+            oy = Math.floor(cy);
+            oz = Math.floor(cz);
+            GL11.glNewList(list, GL11.GL_COMPILE);
+            build(world, current, ox, oy, oz);
+            GL11.glEndList();
+        }
+        GL11.glPushMatrix();
+        GL11.glTranslated(ox - cx, oy - cy, oz - cz);
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glDisable(GL11.GL_CULL_FACE);
+        GL11.glCallList(list);
+        GL11.glPopAttrib();
+        GL11.glPopMatrix();
+    }
+
+    /** Suradnice su relativne k bodu (cx, cy, cz). Vzdialene vodice su jednoduchsie. */
+    private void build(World world, List<Wire> current, double cx, double cy, double cz) {
         Tessellator.instance.startDrawingQuads();
         for (Wire w : current) {
             double mx = (w.x1 + w.x2) / 2.0 - cx, mz = (w.z1 + w.z2) / 2.0 - cz;
-            if (mx * mx + mz * mz > RANGE * RANGE) continue;
+            double distance = mx * mx + mz * mz;
+            if (distance > RANGE * RANGE) continue;
+            boolean near = distance < DETAIL * DETAIL;
+            segments = near ? 8 : 3;
             double[][] a = ends(world, w.x1, w.y1, w.z1, w.arm1, cx, cy, cz);
             double[][] b = ends(world, w.x2, w.y2, w.z2, w.arm2, cx, cy, cz);
             double r = 0.007 * w.width; // polomer v blokoch
             if (w.broken != 0) hanging(w, a, b, r);
-            else if (w.type == WireType.DOUBLE_CONTACT) catenary(w, a[0], b[0], a, b, r);
+            else if (w.type == WireType.DOUBLE_CONTACT) catenary(w, a[0], b[0], a, b, r, near);
             else if (w.type == WireType.TENSION) {
                 // napinadlo (bez konzoly) drzi nosne lano aj trolej
                 boolean first = world.getBlock(w.x1, w.y1, w.z1) == RailCatenary.tensioner;
@@ -67,7 +103,6 @@ public class WireRenderer {
             }
         }
         Tessellator.instance.draw();
-        GL11.glPopAttrib();
     }
 
     /** {horny bod, dolny bod, znacka konzoly alebo null}, relativne ku kamere. */
@@ -87,12 +122,13 @@ public class WireRenderer {
     }
 
     /** Nosne lano s priehybom, rovny trolejovy drot a zvisle zavesy. */
-    private static void catenary(Wire w, double[] topA, double[] topB, double[][] a, double[][] b, double r) {
+    private void catenary(Wire w, double[] topA, double[] topB, double[][] a, double[][] b, double r,
+        boolean near) {
         double gap = (topA[1] - a[1][1] + topB[1] - b[1][1]) / 2;
         double sag = w.sag > 0 ? w.sag : Arm.sag(gap, w.length());
         curve(topA, topB, sag, r, w.color);
         curve(a[1], b[1], 0, r, w.color);
-        int droppers = Math.max(1, (int) (w.length() / 4));
+        int droppers = near ? Math.max(1, (int) (w.length() / 5)) : 0;
         for (int i = 1; i <= droppers; i++) {
             double s = (double) i / (droppers + 1);
             Draw.tube(at(topA, topB, sag, s), at(a[1], b[1], 0, s), r * 0.5, w.color);
@@ -117,13 +153,15 @@ public class WireRenderer {
         Draw.tube(mid, tip, r, color);
     }
 
+    private int segments = 8;
+
     private static double[] at(double[] a, double[] b, double sag, double t) {
         return new double[] { a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 4 * sag * t * (1 - t),
             a[2] + (b[2] - a[2]) * t };
     }
 
-    private static void curve(double[] a, double[] b, double sag, double r, int color) {
-        int parts = sag > 0 ? 12 : 1;
+    private void curve(double[] a, double[] b, double sag, double r, int color) {
+        int parts = sag > 0 ? segments : 1;
         for (int i = 0; i < parts; i++) {
             Draw.tube(at(a, b, sag, (double) i / parts), at(a, b, sag, (i + 1.0) / parts), r, color);
         }

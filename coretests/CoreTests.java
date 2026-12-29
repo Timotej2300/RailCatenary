@@ -127,6 +127,35 @@ public class CoreTests {
         check(ArmSettings.upgrade(new int[] { 3, 3 })[0] == 30 && ArmSettings.upgrade(new int[] { 12 })[0] == 50,
             "old arm length");
 
+        TramSystem tr = new TramSystem();
+        java.util.Set<String> none = new java.util.HashSet<String>();
+        tr.execute(0, "terminal", "Hlavni nadrazi", "1");
+        tr.execute(0, "terminal", "Petrzalka", "2");
+        tr.execute(0, "type", "7", "ANO", "ANO", "NIE", "ANO");
+        check(tr.execute(0, "line", "5", "10", "3", "1", "2", "7").contains("N5"), "night prefix");
+        check(tr.execute(0, "line", "1", "10", "2", "1", "9", "").startsWith("Chyba"), "bad terminal");
+        tr.execute(0, "line", "1", "10", "2", "1", "2", "");
+        String[] nm = TramSystem.parseName("Hlavni-Nadrazi.1.a");
+        check(nm[0].equals("Hlavni Nadrazi") && nm[1].equals("1") && nm[2].equals("A"), "name");
+        String first = tr.register(nm[0], "1", "A", none), second = tr.register("Most", "1", "A", none);
+        check(first.length() == 3 && !first.equals(second) && tr.register(nm[0], "1", "A", none).equals(first),
+            "codes");
+        check(tr.execute(0, "stop", second, first, "00:20", "").startsWith("Zastavka"), "chain");
+        tr.execute(0, "crmt", "1", "02:00");
+        tr.exit(1000, first);
+        java.util.List<String[]> atStart = tr.board(nm[0], "A", 1000);
+        check(atStart.size() == 2 && atStart.get(0)[2].equals("120") && atStart.get(1)[2].equals("240"), "headway");
+        check(atStart.get(0)[1].equals("Petrzalka") && tr.board("Most", "A", 1000).get(0)[2].equals("20"), "travel");
+        tr.register(nm[0], "N5", "A", none);
+        check(tr.board(nm[0], "A", 1000).size() == 5, "max five");
+        tr.execute(1000, "incident", "1", "ANO", "2");
+        check(tr.board(nm[0], "A", 1000) == null && tr.tick(121000) && tr.board(nm[0], "A", 121000) != null,
+            "stop service");
+        TramSystem copy2 = new TramSystem();
+        for (String[] rec : tr.save()) copy2.load(rec);
+        check(copy2.summary().equals(tr.summary()), "tram persist");
+        check(tr.execute(0, "delterminal", "1").startsWith("Chyba"), "terminal in use");
+
         PowerDevice q = new PowerDevice("Q1", PowerDevice.Kind.BREAKER, null);
         PowerDevice d = new PowerDevice("QS1", PowerDevice.Kind.DISCONNECTOR, q);
         check(d.close() == null && q.close() == null, "sequence");

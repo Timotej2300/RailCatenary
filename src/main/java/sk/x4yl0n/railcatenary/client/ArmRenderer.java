@@ -1,5 +1,9 @@
 package sk.x4yl0n.railcatenary.client;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
@@ -15,6 +19,7 @@ import sk.x4yl0n.railcatenary.core.ArmSettings;
 /** Rurky konzoly, objimky na stoziari, izolatory a registracne rameno. */
 public class ArmRenderer extends TileEntitySpecialRenderer {
 
+    private final Map<String, Integer> lists = new HashMap<String, Integer>();
     private static final int TUBE = 0x8A9096, CABLE = 0x111111;
     private static final int[] INSULATORS = { 0x7A2A1E, 0x2E7D5B, 0xB8BCC0 };
 
@@ -26,18 +31,39 @@ public class ArmRenderer extends TileEntitySpecialRenderer {
     }
 
     private void render(TileEntity tile, int[] s, double x, double y, double z) {
-        int dir = tile.getBlockMetadata() & 3, length = s[ArmSettings.LENGTH];
-        double tip = Arm.tip(length), top = s[ArmSettings.HEIGHT] / 2.0, level = Math.min(0.25, top / 2);
+        int dir = tile.getBlockMetadata() & 3;
         double wall = -0.5 - inset(tile, dir); // povrch stoziara za konzolou
-        double cable = 0.012 + 0.006 * s[ArmSettings.CABLE];
-        int insulator = INSULATORS[s[ArmSettings.INSULATOR]];
+        // rovnake konzoly zdielaju jeden predpocitany zoznam
+        String key = dir + " " + wall + " " + Arrays.toString(s);
+        Integer list = lists.get(key);
+        if (list == null) {
+            if (lists.size() > 128) {
+                for (int old : lists.values()) GL11.glDeleteLists(old, 1);
+                lists.clear();
+            }
+            list = GL11.glGenLists(1);
+            lists.put(key, list);
+            GL11.glNewList(list, GL11.GL_COMPILE);
+            build(s, dir, wall);
+            GL11.glEndList();
+        }
         GL11.glPushMatrix();
         GL11.glTranslated(x + 0.5, y + 0.5, z + 0.5);
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glDisable(GL11.GL_CULL_FACE);
+        GL11.glCallList(list);
+        GL11.glPopAttrib();
+        GL11.glPopMatrix();
+    }
+
+    private void build(int[] s, int dir, double wall) {
+        int length = s[ArmSettings.LENGTH];
         Tessellator.instance.startDrawingQuads();
+        double cable = 0.012 + 0.006 * s[ArmSettings.CABLE];
+        int insulator = INSULATORS[s[ArmSettings.INSULATOR]];
+        double tip = Arm.tip(length), top = s[ArmSettings.HEIGHT] / 2.0, level = Math.min(0.25, top / 2);
 
         double[] foot = Arm.point(dir, wall, 0, 0), head = Arm.point(dir, wall, top, 0);
         double[] end = Arm.top(dir, length, s[ArmSettings.HEIGHT]);
@@ -76,8 +102,6 @@ public class ArmRenderer extends TileEntitySpecialRenderer {
             }
         }
         Tessellator.instance.draw();
-        GL11.glPopAttrib();
-        GL11.glPopMatrix();
     }
 
     /** O kolko je stoziar za konzolou uzsi nez cely blok. */

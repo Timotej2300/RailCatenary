@@ -20,3 +20,7 @@ tile.railcatenary.monitor.name=Dispečerský monitor
 item.railcatenary.renamer.name=Renamer
 tile.railcatenary.cabinet.name=Elektroskříň
 item.railcatenary.repair_tool.name=Opravárenský nástroj
+tile.railcatenary.tram_pc.name=Tramvajový počítač
+tile.railcatenary.tram_board.name=Tramvajová tabule
+tile.railcatenary.tram_board_double.name=Oboustranná tramvajová tabule
+tile.railcatenary.tram_signal.name=Tramvajový semafor

@@ -21,6 +21,7 @@ import sk.x4yl0n.railcatenary.board.BoardData;
 import sk.x4yl0n.railcatenary.board.TileBoard;
 import sk.x4yl0n.railcatenary.computer.ComputerActions;
 import sk.x4yl0n.railcatenary.station.StationData;
+import sk.x4yl0n.railcatenary.tram.TramData;
 
 /** Bonder: klik na pocitac, potom na tabulu. Sparuje cely spojeny displej. */
 public class ItemLinker extends Item {
@@ -39,7 +40,7 @@ public class ItemLinker extends Item {
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side,
         float hitX, float hitY, float hitZ) {
         Block block = world.getBlock(x, y, z);
-        if (block != RailCatenary.computer && block != RailCatenary.stationPc && block != RailCatenary.monitor
+        if (block != RailCatenary.computer && block != RailCatenary.stationPc && block != RailCatenary.monitor && block != RailCatenary.tramPc
             && !(block instanceof BlockBoard)) return false;
         if (world.isRemote) return true;
         if (!player.canPlayerEdit(x, y, z, side, stack)) return true;
@@ -49,6 +50,12 @@ public class ItemLinker extends Item {
             tag.setString("screen", StationData.id(x, y, z));
             tag.setInteger("dim", world.provider.dimensionId);
             say(player, "Počítač vybraný. Klikni na monitor alebo tabuľu.");
+            return true;
+        }
+        if (block == RailCatenary.tramPc) {
+            tag.setString("screen", TramData.id(x, y, z));
+            tag.setInteger("dim", world.provider.dimensionId);
+            say(player, "Električkový počítač vybraný. Klikni na monitor alebo tabuľu.");
             return true;
         }
         if (block == RailCatenary.computer) {
@@ -63,7 +70,7 @@ public class ItemLinker extends Item {
         }
         String screen = tag.getString("screen");
         if (block == RailCatenary.monitor) {
-            if (!screen.startsWith("~")) {
+            if (!screen.startsWith("~") && !screen.startsWith("!")) {
                 say(player, "Monitor patrí k dispečerskému počítaču.");
                 return true;
             }
@@ -71,6 +78,10 @@ public class ItemLinker extends Item {
             data.monitors.put(x + "," + y + "," + z, screen);
             data.markDirty();
             say(player, "Monitor prepojený.");
+            return true;
+        }
+        if (((BlockBoard) block).tram != screen.startsWith("!")) {
+            say(player, "Električkové tabule patria k električkovému počítaču, ostatné k vlakovému.");
             return true;
         }
         int count = 0;

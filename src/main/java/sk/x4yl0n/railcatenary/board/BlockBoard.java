@@ -15,6 +15,8 @@ public class BlockBoard extends BlockContainer {
 
     public final int rows;
     public final boolean doubleSided;
+    /** Elektrickova tabula. */
+    public boolean tram;
 
     public BlockBoard(String id, int rows, boolean doubleSided) {
         super(Material.iron);

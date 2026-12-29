@@ -14,6 +14,8 @@ public class TileArm extends TileEntity {
     public int[] settings = ArmSettings.defaults();
     /** Druha konzola v tom istom bloku, inak null. */
     public int[] second;
+    /** Zvysi sa pri kazdej zmene konzoly na klientovi, vodice sa potom prepocitaju. */
+    public static volatile int clientVersion;
 
     public int[] get(int index) {
         return index == 1 && second != null ? second : settings;
@@ -57,6 +59,7 @@ public class TileArm extends TileEntity {
     @Override
     public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity packet) {
         readFromNBT(packet.func_148857_g());
+        clientVersion++;
     }
 
     @Override

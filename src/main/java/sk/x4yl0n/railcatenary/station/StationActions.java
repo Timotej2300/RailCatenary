@@ -8,6 +8,8 @@ import net.minecraft.world.World;
 import sk.x4yl0n.railcatenary.RailCatenary;
 import sk.x4yl0n.railcatenary.board.BoardData;
 import sk.x4yl0n.railcatenary.core.StationSystem;
+import sk.x4yl0n.railcatenary.core.TramSystem;
+import sk.x4yl0n.railcatenary.tram.TramData;
 import sk.x4yl0n.railcatenary.net.PacketStation;
 import sk.x4yl0n.railcatenary.net.RcNetwork;
 import sk.x4yl0n.railcatenary.rccs.ServerActions;
@@ -25,9 +27,8 @@ public final class StationActions {
             return;
         }
         StationData data = StationData.get(w);
-        if (block == RailCatenary.stationPc) {
-            String id = StationData.id(m.x, m.y, m.z);
-            data.system(id);
+        if (block == RailCatenary.stationPc || block == RailCatenary.tramPc) {
+            String id = block == RailCatenary.tramPc ? TramData.id(m.x, m.y, m.z) : StationData.id(m.x, m.y, m.z);
             if (m.op.equals("power")) {
                 data.power.put(id, !Boolean.TRUE.equals(data.power.get(id)));
                 data.markDirty();
@@ -45,6 +46,10 @@ public final class StationActions {
             p.addChatMessage(new ChatComponentText("Počítač je vypnutý."));
             return;
         }
+        if (id.startsWith("!")) {
+            tram(p, m, id);
+            return;
+        }
         StationSystem system = data.system(id);
         String message = "";
         if (!m.op.equals("open") && m.args.length() <= 500) {
@@ -53,6 +58,19 @@ public final class StationActions {
             BoardData.get(w).changed(w, id);
         }
         reply(p, m, "screen", message, system.summary());
+    }
+
+    private static void tram(EntityPlayerMP p, PacketStation m, String id) {
+        World w = p.worldObj;
+        TramData data = TramData.get(w);
+        TramSystem system = data.system(id);
+        String message = "";
+        if (!m.op.equals("open") && m.args.length() <= 500) {
+            message = system.execute(System.currentTimeMillis(), m.args.split("\t", -1));
+            data.markDirty();
+            BoardData.get(w).changed(w, id);
+        }
+        reply(p, m, "tram", message, system.summary());
     }
 
     private static void reply(EntityPlayerMP p, PacketStation m, String op, String message, String summary) {

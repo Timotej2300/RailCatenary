@@ -20,6 +20,7 @@ import sk.x4yl0n.railcatenary.power.LineFaults;
 import sk.x4yl0n.railcatenary.project.Importer;
 import sk.x4yl0n.railcatenary.core.AnnouncementLibrary;
 import sk.x4yl0n.railcatenary.rccs.DeviceData;
+import sk.x4yl0n.railcatenary.tram.TramData;
 import sk.x4yl0n.railcatenary.rccs.SpeakerData;
 
 /** /rc check <cislo vlaku> - overi subor hlasenia na serveri (zatial neprehrava). */
@@ -32,7 +33,7 @@ public class CommandRc extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/rc check <cisloVlaku> | /rc break | /rc import <subor.rcproj> | /rc sign <x> <y> <z> <stanica> | /rc device <add|on|off|fault|repair|tech|outage|endoutage|list> ...";
+        return "/rc check <cisloVlaku> | /rc tram exit <kod> | /rc break | /rc import <subor.rcproj> | /rc sign <x> <y> <z> <stanica> | /rc device <add|on|off|fault|repair|tech|outage|endoutage|list> ...";
     }
 
     @Override
@@ -40,8 +41,22 @@ public class CommandRc extends CommandBase {
         return 2;
     }
 
+    /** Vodici nemaju operatora; ostatne podprikazy sa kontroluju v processCommand. */
+    @Override
+    public boolean canCommandSenderUseCommand(ICommandSender sender) {
+        return true;
+    }
+
     @Override
     public void processCommand(ICommandSender sender, String[] args) {
+        if (args.length == 3 && "tram".equals(args[0]) && "exit".equals(args[1])) {
+            say(sender, TramData.get(sender.getEntityWorld()).exit(sender.getEntityWorld(), args[2]));
+            return;
+        }
+        if (!sender.canCommandSenderUseCommand(2, "rc")) {
+            say(sender, "Na tento prikaz nemate opravnenie.");
+            return;
+        }
         if (args.length == 2 && "import".equals(args[0])) {
             ChunkCoordinates at = sender.getPlayerCoordinates();
             say(sender, Importer.run(sender.getEntityWorld(), args[1], at.posX + 2, at.posY, at.posZ + 2, null));

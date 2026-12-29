@@ -82,7 +82,10 @@ public class ClientProxy extends CommonProxy {
         if (m.op.equals("power")) {
             mc.displayGuiScreen(new GuiPower(m.x, m.y, m.z, data[0].equals("1")));
         } else {
-            if (!(mc.currentScreen instanceof GuiMonitor)) mc.displayGuiScreen(new GuiMonitor(m.x, m.y, m.z));
+            boolean tram = m.op.equals("tram");
+            if (!(mc.currentScreen instanceof GuiMonitor) || ((GuiMonitor) mc.currentScreen).tram != tram) {
+                mc.displayGuiScreen(new GuiMonitor(m.x, m.y, m.z, tram));
+            }
             GuiMonitor gui = (GuiMonitor) mc.currentScreen;
             gui.message = data[0];
             gui.summary = data.length > 1 ? data[1] : "";
