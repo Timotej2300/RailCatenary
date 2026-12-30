@@ -12,20 +12,23 @@ import java.util.regex.Pattern;
 
 /** Vlaky, stanice a stav tabul jedneho dispecerskeho pocitaca. */
 public final class StationSystem {
-    public static final int MAX_PLATFORMS = 30, MAX_TRACKS = 60, MAX_TRAINS = 100, MAX_STATIONS = 200;
+    public static final int MAX_PLATFORMS = 30, MAX_TRACKS = 60, MAX_LABELS = 1000, MAX_TRAINS = 100, MAX_STATIONS = 200;
     public static final long DEPART_MS = 60000, CANCEL_MS = 300000;
     private static final Pattern NUMBER = Pattern.compile("[0-9]{1,6}");
     private static final Pattern TIME = Pattern.compile("([01][0-9]|2[0-3]):[0-5][0-9]");
-    private static final Pattern LABEL = Pattern.compile("(Nast|Kol|N|K)\\.? ?([0-9]{1,2})", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LABEL = Pattern.compile("(Nast|Kol|N|K)\\.? ?([0-9]{1,2})([A-Z]{0,2})",
+        Pattern.CASE_INSENSITIVE);
+    private static final Pattern TRACK = Pattern.compile("([0-9]|[1-5][0-9]|60)[A-Z]{0,2}");
 
     private static final class Train {
-        String number, carrier, type, color, dest, via, time, cars;
-        int platform, track, delay;
+        String number, carrier, type, color, dest, via, time, cars, track = "";
+        int platform, delay;
         boolean ready, board;
         long departAt, cancelAt;
 
         void reset() {
-            platform = track = delay = 0;
+            platform = delay = 0;
+            track = "";
             ready = board = false;
             departAt = cancelAt = 0;
         }
@@ -44,7 +47,10 @@ public final class StationSystem {
         int n = Integer.parseInt(m.group(2));
         // kolaje 0-60, nastupistia 1-30
         if (n < (platform ? 1 : 0) || n > (platform ? MAX_PLATFORMS : MAX_TRACKS)) return null;
-        return (platform ? "N" : "K") + n;
+        // pismena (3V, 3S...) maju iba kolaje
+        String suffix = m.group(3).toUpperCase();
+        if (platform && suffix.length() > 0) return null;
+        return (platform ? "N" : "K") + n + suffix;
     }
 
     public void addLabel(String label) { labels.add(label); }
@@ -67,6 +73,17 @@ public final class StationSystem {
             return "Stanica " + id + " = " + a[2];
         }
         if (op.equals("create") && a.length == 9) return create(a);
+        if ((op.equals("track") || op.equals("deltrack")) && a.length == 2) {
+            String label = label("Kol" + a[1]);
+            if (label == null) return "Chyba: kolaj 0-60, pripadne s pismenami (3V).";
+            if (op.equals("deltrack")) {
+                return labels.remove(label) ? "Kolaj " + a[1] + " zmazana." : "Chyba: kolaj neexistuje.";
+            }
+            if (labels.size() >= MAX_LABELS) return "Chyba: prilis vela kolaji.";
+            labels.add(label);
+            return "Kolaj " + label.substring(1) + " vytvorena.";
+        }
+        if (op.equals("design") && a.length == 7) return setDesign(a);
         if (a.length < 2) return "Chyba: chyba cislo vlaku.";
         Train t = trains.get(a[1]);
         if (t == null) return "Chyba: vlak " + a[1] + " neexistuje.";
@@ -95,16 +112,32 @@ public final class StationSystem {
             return "Vlak " + t.number + " je na odchodovych tabuliach.";
         }
         if (op.equals("assign") && a.length == 4) {
-            int platform = number(a[2], MAX_PLATFORMS), track = number(a[3], MAX_TRACKS);
-            if (platform < 1 || track < 0) return "Chyba: nastupiste 1-30, kolaj 0-60.";
+            int platform = number(a[2], MAX_PLATFORMS);
+            String track = a[3].toUpperCase();
+            if (platform < 1 || !TRACK.matcher(track).matches()) return "Chyba: nastupiste 1-30, kolaj 0-60 (3V).";
             if (!labels.contains("N" + platform) && !labels.contains("K" + track)) {
-                return "Chyba: ziadna prepojena tabula Nast" + platform + " ani Kol" + track + ".";
+                return "Chyba: neexistuje tabula Nast" + platform + " ani kolaj " + track + ".";
             }
             t.platform = platform;
             t.track = track;
             return "Vlak " + t.number + ": nastupiste " + platform + ", kolaj " + track;
         }
         return "Chyba: neznamy prikaz.";
+    }
+
+    /** dep = odchodova, plat = nastupistna, track = kolajova: styl, pozadie, text, zvyraznenie, nadpis. */
+    private final Map<String, String[]> designs = new LinkedHashMap<String, String[]>();
+
+    public String[] design(String kind) {
+        String[] d = designs.get(kind);
+        return d != null ? d : new String[] { "blue", "0A3FB4", "FFFFFF", "FFDD33", "" };
+    }
+
+    private String setDesign(String[] a) {
+        if (!a[1].matches("dep|plat|track") || !a[2].matches("blue|led")) return "Chyba: neznamy dizajn.";
+        for (int i = 3; i <= 5; i++) if (!a[i].matches("[0-9A-Fa-f]{6}")) return "Chyba: farba ma byt RRGGBB.";
+        designs.put(a[1], new String[] { a[2], a[3], a[4], a[5], a[6].length() > 30 ? a[6].substring(0, 30) : a[6] });
+        return "Dizajn ulozeny.";
     }
 
     private String create(String[] a) {
@@ -163,7 +196,7 @@ public final class StationSystem {
         List<String[]> out = new ArrayList<String[]>();
         for (Train t : shown) {
             out.add(new String[] { t.type, t.color, t.number, t.carrier, t.dest, via(t.via), t.time,
-                t.platform > 0 ? String.valueOf(t.platform) : "", t.platform > 0 ? String.valueOf(t.track) : "",
+                t.platform > 0 ? String.valueOf(t.platform) : "", t.platform > 0 ? t.track : "",
                 t.delay > 0 ? String.valueOf(t.delay) : "", t.cancelAt > 0 ? "Z" : t.ready ? "R" : "", t.cars });
         }
         return out;
@@ -223,13 +256,21 @@ public final class StationSystem {
         for (String l : labels) out.add(new String[] { "L", l });
         for (Train t : trains.values()) {
             out.add(new String[] { "T", t.number, t.carrier, t.type, t.color, t.dest, t.via, t.time, t.cars,
-                "" + t.platform, "" + t.track, "" + t.delay, "" + t.ready, "" + t.board, "" + t.departAt,
+                "" + t.platform, t.track, "" + t.delay, "" + t.ready, "" + t.board, "" + t.departAt,
                 "" + t.cancelAt });
+        }
+        for (Map.Entry<String, String[]> d : designs.entrySet()) {
+            String[] v = d.getValue();
+            out.add(new String[] { "D", d.getKey(), v[0], v[1], v[2], v[3], v[4] });
         }
         return out;
     }
 
     public void load(String[] r) {
+        if (r.length == 7 && r[0].equals("D")) {
+            designs.put(r[1], new String[] { r[2], r[3], r[4], r[5], r[6] });
+            return;
+        }
         if (r.length == 3 && r[0].equals("S")) stations.put(number(r[1], 9999), r[2]);
         else if (r.length == 2 && r[0].equals("L")) labels.add(r[1]);
         else if (r.length == 16 && r[0].equals("T")) {
@@ -237,7 +278,7 @@ public final class StationSystem {
             t.number = r[1]; t.carrier = r[2]; t.type = r[3]; t.color = r[4]; t.dest = r[5]; t.via = r[6];
             t.time = r[7]; t.cars = r[8];
             t.platform = Integer.parseInt(r[9]);
-            t.track = Integer.parseInt(r[10]);
+            t.track = t.platform > 0 ? r[10] : "";
             t.delay = Integer.parseInt(r[11]);
             t.ready = Boolean.parseBoolean(r[12]);
             t.board = Boolean.parseBoolean(r[13]);

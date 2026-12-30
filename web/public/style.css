@@ -1,0 +1,29 @@
+:root{color-scheme:light dark;--bg:#f2f4f8;--card:#fff;--text:#14213d;--muted:#667;--blue:#0a3fb4}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1320;--card:#182033;--text:#e8ecf8;--muted:#99a}}
+body{margin:0 auto;max-width:960px;padding:12px;font:15px system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:95vh;display:flex;flex-direction:column}
+main{flex:1}header{display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);padding:14px;border-radius:10px;margin:10px 0}
+.grid{display:flex;flex-wrap:wrap;gap:6px}.grid h3,.grid p{width:100%;margin:0}
+input,select,button{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid #8886}
+button{background:var(--blue);color:#fff;border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse}td,th{padding:5px;border-bottom:1px solid #8884;text-align:left}
+td button{padding:3px 7px;margin:1px;font-size:13px}.scroll{overflow-x:auto}
+.muted{color:var(--muted)}.chips{display:flex;flex-wrap:wrap;gap:6px}
+footer{text-align:center;padding:18px;color:var(--muted)}footer a{color:inherit;font-weight:bold}
+/* nahlady tabul */
+.board{font-family:Arial,sans-serif;padding:10px;border:6px solid #c9ccd1;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.board.led{font-family:"Courier New",monospace;font-weight:bold}
+.board h4{margin:0 0 6px;text-align:center;letter-spacing:4px;font-size:20px}
+.board .line{display:grid;grid-template-columns:60px 70px 1fr 1fr 40px 50px;gap:6px;padding:3px 0;border-bottom:1px solid #fff3}
+.single{display:flex;gap:12px}.single .box{border:2px solid #fff;color:#fff;text-align:center;padding:4px 14px;font-size:12px}
+.single .box b{display:block;font-size:54px}.single .info{flex:1;font-size:20px;line-height:1.7}
+.single .name{background:#eee;color:#1d4f9e;font-weight:bold;padding:0 8px}
+/* mys: rusen 151 */
+@media(pointer:fine){body.loco,body.loco *{cursor:none!important}body.loco input[type=text],body.loco input:not([type]){cursor:text!important}}
+#loco{position:fixed;left:0;top:0;pointer-events:none;z-index:9;display:none}
+body.loco #loco{display:block}
+.wheel{transform-box:fill-box;transform-origin:center}
+#loco.roll .wheel{animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.horn{opacity:0}#loco.honk .horn{animation:honk .5s ease-out}
+@keyframes honk{0%{opacity:1;transform:translate(3px,0)}100%{opacity:0;transform:translate(-6px,-3px)}}

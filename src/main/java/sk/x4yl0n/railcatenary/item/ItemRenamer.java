@@ -40,7 +40,7 @@ public class ItemRenamer extends Item {
         }
         String label = StationSystem.label(stack.getDisplayName());
         if (label == null) {
-            say(player, "Premenuj v nákove na Nast1 až Nast30 alebo Kol0 až Kol60.");
+            say(player, "Premenuj v nákove na Nast1 až Nast30 alebo Kol0 až Kol60 (aj Kol3V).");
             return true;
         }
         int count = 0;

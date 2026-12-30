@@ -1,11 +1,11 @@
-# RailCatenary CZ/SK 0.0.18-ALPHA
+# RailCatenary CZ/SK 0.0.19-ALPHA
 Autor: **X4yl0n** · Minecraft 1.7.10, Forge 10.13.4.1614
 
 ## Zostavenie
 Potrebuješ internet a JDK 25 na spustenie Gradle (mod sa kompiluje pre Javu 8).
 
-    Windows:     set VERSION=0.0.18-ALPHA && gradlew.bat build
-    Linux/macOS: VERSION=0.0.18-ALPHA ./gradlew build
+    Windows:     set VERSION=0.0.19-ALPHA && gradlew.bat build
+    Linux/macOS: VERSION=0.0.19-ALPHA ./gradlew build
 
 Výsledok je v `build/libs/` (do hry daj jar bez prípony -dev/-sources). Spustenie vo vývoji: `./gradlew runClient`.
 Bez lokálnej inštalácie: nahraj priečinok na GitHub, workflow `build` vytvorí jar.
@@ -76,6 +76,10 @@ Elektroskriňa: Wire Toolom ju spoj s konzolou. Po oprave ju pravým klikom nás
 3. Renamer premenovaný v nákove napr. Hlavní-Nádraží.1.A, klik na tabuľu; do četu príde kód zastávky.
 4. Vodič po odchode: `/rc tram exit <kód>`. Stanice na monitore: predchádzajúca zastávka a čas od nej.
 Semafor: body zvislo voľno, vodorovne stoj; prepína sa sám po 20 až 40 sekundách.
+
+## Web (0.0.19)
+Dispečerský počítač → Prepojiť s webom → kód zadaj na stránke. Nasadenie stránky: `web/README.md`.
+Koľaje môžu mať písmená (3V); v nákove `Kol3V`. Dizajny tabúľ sa menia na webe.
 
 ## Nové 3 fázy
 1. Kód hotový: modely stožiarov, portály, napínanie, nastavenie vodičov.

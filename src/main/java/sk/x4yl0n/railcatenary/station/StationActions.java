@@ -9,6 +9,7 @@ import sk.x4yl0n.railcatenary.RailCatenary;
 import sk.x4yl0n.railcatenary.board.BoardData;
 import sk.x4yl0n.railcatenary.core.StationSystem;
 import sk.x4yl0n.railcatenary.core.TramSystem;
+import sk.x4yl0n.railcatenary.core.WebSync;
 import sk.x4yl0n.railcatenary.tram.TramData;
 import sk.x4yl0n.railcatenary.net.PacketStation;
 import sk.x4yl0n.railcatenary.net.RcNetwork;
@@ -33,8 +34,16 @@ public final class StationActions {
                 data.power.put(id, !Boolean.TRUE.equals(data.power.get(id)));
                 data.markDirty();
             }
+            if (m.op.equals("web") && block == RailCatenary.stationPc) {
+                if (data.web.remove(id) == null) {
+                    data.web.put(id, new String[] { WebSync.newCode(), WebSync.newSecret() });
+                }
+                data.markDirty();
+            }
             boolean on = Boolean.TRUE.equals(data.power.get(id));
-            reply(p, m, "power", on ? "1" : "0", "");
+            String[] link = data.web.get(id);
+            String code = block != RailCatenary.stationPc || !WebLink.enabled ? "-" : link == null ? "" : link[0];
+            reply(p, m, "power", on ? "1" : "0", code);
             return;
         }
         String id = data.monitors.get(m.x + "," + m.y + "," + m.z);

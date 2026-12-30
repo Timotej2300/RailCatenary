@@ -30,6 +30,8 @@ public class TileBoard extends TileEntity {
     /** Cas poslednej zmeny na klientovi, pre animaciu. */
     public long changed, received;
     public boolean off;
+    public String style = "";
+    public int accent = 0xFFDD33;
     public String notice = "";
 
     /** Nacitane tabule na serveri. World.loadedTileEntityList netikajuce bloky neobsahuje. */
@@ -81,8 +83,13 @@ public class TileBoard extends TileEntity {
             return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, nbt);
         }
         if (station.startsWith("~")) { // dispecersky pocitac
-            nbt.setInteger("bg", 0x0A3FB4);
-            nbt.setInteger("fg", 0xFFFFFF);
+            String kind = label.length() == 0 ? "dep" : label.startsWith("N") ? "plat" : "track";
+            String[] look = StationData.get(worldObj).system(station).design(kind);
+            nbt.setString("style", look[0]);
+            nbt.setInteger("bg", Integer.parseInt(look[1], 16));
+            nbt.setInteger("fg", Integer.parseInt(look[2], 16));
+            nbt.setInteger("accent", Integer.parseInt(look[3], 16));
+            nbt.setString("title", look[4]);
             int n = 0;
             for (String[] r : StationData.get(worldObj).system(station).rows(label)) {
                 if (n == 24) break;
@@ -138,6 +145,8 @@ public class TileBoard extends TileEntity {
         text = nbt.getInteger("fg");
         title = nbt.getString("title");
         off = nbt.getBoolean("off");
+        style = nbt.getString("style");
+        accent = nbt.getInteger("accent");
         notice = nbt.getString("notice");
         received = System.currentTimeMillis();
     }

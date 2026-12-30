@@ -32,6 +32,7 @@ import sk.x4yl0n.railcatenary.item.ItemRenamer;
 import sk.x4yl0n.railcatenary.power.BlockCabinet;
 import sk.x4yl0n.railcatenary.power.ItemRepairTool;
 import sk.x4yl0n.railcatenary.station.BlockStation;
+import sk.x4yl0n.railcatenary.station.WebLink;
 import sk.x4yl0n.railcatenary.tram.BlockSignal;
 import sk.x4yl0n.railcatenary.item.ItemWireTool;
 import sk.x4yl0n.railcatenary.rccs.BlockConsole;
@@ -105,6 +106,10 @@ public class RailCatenary {
             "Kazdy CC pocitac pri pulte moze ovladat RCCS.");
         breakMinutes = config.getInt("meanMinutes", "live", 120, 0, 100000,
             "Priemerny cas do pretrhnutia live vodica (minuty). 0 = iba prikazom /rc break.");
+        WebLink.enabled = config.getBoolean("enabled", "web", true,
+            "Povoli prepojenie dispecerskeho pocitaca s webom (az po kliknuti na Prepojit).");
+        WebLink.url = config.getString("url", "web", "https://railcatenary.vercel.app", "Adresa webu.");
+        WebLink.seconds = config.getInt("seconds", "web", 10, 3, 600, "Ako casto sa pocitac ozve webu.");
         config.save();
 
         BlockArm armBlock = new BlockArm();

@@ -80,7 +80,7 @@ public class ClientProxy extends CommonProxy {
         Minecraft mc = Minecraft.getMinecraft();
         String[] data = m.args.split("\t", 2);
         if (m.op.equals("power")) {
-            mc.displayGuiScreen(new GuiPower(m.x, m.y, m.z, data[0].equals("1")));
+            mc.displayGuiScreen(new GuiPower(m.x, m.y, m.z, data[0].equals("1"), data.length > 1 ? data[1] : "-"));
         } else {
             boolean tram = m.op.equals("tram");
             if (!(mc.currentScreen instanceof GuiMonitor) || ((GuiMonitor) mc.currentScreen).tram != tram) {

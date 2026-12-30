@@ -22,6 +22,9 @@ public class StationData extends WorldSavedData {
     /** pozicia monitora -> ID pocitaca */
     public final Map<String, String> monitors = new HashMap<String, String>();
 
+    /** ID pocitaca -> {kod pre web, tajny kluc} */
+    public final Map<String, String[]> web = new HashMap<String, String[]>();
+
     public StationData(String key) {
         super(key);
     }
@@ -65,6 +68,12 @@ public class StationData extends WorldSavedData {
         systems.clear();
         power.clear();
         monitors.clear();
+        web.clear();
+        NBTTagList links = nbt.getTagList("web", 10);
+        for (int i = 0; i < links.tagCount(); i++) {
+            NBTTagCompound t = links.getCompoundTagAt(i);
+            web.put(t.getString("id"), new String[] { t.getString("code"), t.getString("secret") });
+        }
         NBTTagList list = nbt.getTagList("systems", 10);
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound t = list.getCompoundTagAt(i);
@@ -104,5 +113,14 @@ public class StationData extends WorldSavedData {
             m.appendTag(t);
         }
         nbt.setTag("monitors", m);
+        NBTTagList links = new NBTTagList();
+        for (Map.Entry<String, String[]> e : web.entrySet()) {
+            NBTTagCompound t = new NBTTagCompound();
+            t.setString("id", e.getKey());
+            t.setString("code", e.getValue()[0]);
+            t.setString("secret", e.getValue()[1]);
+            links.appendTag(t);
+        }
+        nbt.setTag("web", links);
     }
 }

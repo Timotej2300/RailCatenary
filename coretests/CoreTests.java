@@ -156,6 +156,42 @@ public class CoreTests {
         check(copy2.summary().equals(tr.summary()), "tram persist");
         check(tr.execute(0, "delterminal", "1").startsWith("Chyba"), "terminal in use");
 
+        StationSystem web = new StationSystem();
+        check(StationSystem.label("Kol3v").equals("K3V") && StationSystem.label("Nast3V") == null, "letters");
+        check(web.execute(0, "track", "3V").startsWith("Kolaj"), "web track");
+        web.execute(0, "create", "8", "CD", "Os", "0", "Kolin", "", "08:00", "");
+        check(!web.execute(0, "assign", "8", "1", "3v").startsWith("Chyba") && web.rows("K3V").size() == 1
+            && web.rows("K3V").get(0)[8].equals("3V"), "assign letters");
+        check(web.execute(0, "design", "track", "led", "000000", "FFB000", "FFFFFF", "Leopoldov")
+            .startsWith("Dizajn"), "design");
+        check(web.execute(0, "design", "x", "led", "000000", "FFB000", "FFFFFF", "").startsWith("Chyba"), "kind");
+        StationSystem web2 = new StationSystem();
+        for (String[] rec : web.save()) web2.load(rec);
+        check(web2.design("track")[4].equals("Leopoldov") && web2.rows("K3V").size() == 1, "web persist");
+        check(WebSync.newCode().matches("RC-[A-Z2-9]{4}-[A-Z2-9]{4}"), "code format");
+        String url = System.getenv("RC_WEB_URL");
+        if (url != null) { // proti beziacemu web/dev.js
+            String code = WebSync.newCode(), secret = WebSync.newSecret();
+            java.util.List<String> none2 = new java.util.ArrayList<String>();
+            check(WebSync.post(url, code, secret, web.save(), none2).isEmpty(), "first sync");
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url + "/api/command")
+                .openConnection();
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/json");
+            c.getOutputStream().write(("{\"code\":\"" + code + "\",\"command\":[\"delay\",\"8\",\"5\"]}")
+                .getBytes("UTF-8"));
+            check(c.getResponseCode() == 200, "web command");
+            java.util.List<String> got = WebSync.post(url, code, secret, null, none2);
+            check(got.size() == 1 && web.execute(0, got.get(0).split("\t", -1)).startsWith("Meskanie"), "roundtrip");
+            boolean refused = false;
+            try {
+                WebSync.post(url, code, WebSync.newSecret(), null, none2);
+            } catch (java.io.IOException e) {
+                refused = true;
+            }
+            check(refused, "wrong secret");
+        }
+
         PowerDevice q = new PowerDevice("Q1", PowerDevice.Kind.BREAKER, null);
         PowerDevice d = new PowerDevice("QS1", PowerDevice.Kind.DISCONNECTOR, q);
         check(d.close() == null && q.close() == null, "sequence");
