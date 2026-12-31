@@ -1,46 +1,5 @@
 <!doctype html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RailCatenary – dispečing</title><link rel="stylesheet" href="/style.css"></head>
-<body>
-<header><h1>RailCatenary</h1><button id="settingsBtn">⚙ Nastavenia</button></header>
-<div id="settings" hidden class="card">Myška:
-  <label><input type="radio" name="cursor" value="normal"> normálna</label>
-  <label><input type="radio" name="cursor" value="loco"> rušeň radu 151 „Gorila“</label></div>
-<main>
-  <section id="connect" class="card">
-    <h2>Prepojiť PC s webom</h2>
-    <p>V hre klikni pravým na Dispečerský počítač → <b>Prepojiť s webom</b> a sem opíš kód.</p>
-    <form id="connectForm"><input id="code" placeholder="RC-XXXX-XXXX" maxlength="12" autocomplete="off">
-    <button>Pripojiť</button></form>
-    <p class="muted">Kód nikomu neposielaj, kto ho má, ovláda tvoj dispečing. Električkový modul príde neskôr.</p>
-  </section>
-  <p id="msg"></p>
-  <div id="app" hidden>
-    <nav><button data-tab="trains">Dispečing</button><button data-tab="tracks">Koľaje</button>
-      <button data-tab="designs">Dizajny tabúľ</button><button id="disconnect">Odpojiť</button></nav>
-    <section data-page="trains">
-      <p id="status" class="muted"></p>
-      <div class="scroll"><table><thead><tr><th>Vlak</th><th>Smer</th><th>Čas</th><th>Nást./koľaj</th><th>Mešk.</th><th>Akcie</th></tr></thead>
-        <tbody id="trains"></tbody></table></div>
-      <form class="card grid" data-op="create"><h3>Vytvoriť vlak</h3>
-        <input placeholder="Číslo vlaku" required><input placeholder="Dopravca"><input placeholder="Typ (EC, R, Os)">
-        <select><option value="0">žltá</option><option value="1">zelená</option><option value="2" selected>modrá</option><option value="3">červená</option></select>
-        <input placeholder="Smer" required><input placeholder="Cez (ID staníc: 1,2)"><input type="time" required>
-        <input placeholder="Radenie: Loko,1.1,2.2,Rest.3"><button>Vytvoriť</button></form>
-      <form class="card grid" data-op="station"><h3>Stanice</h3><input placeholder="ID" required><input placeholder="Meno" required>
-        <button>Pridať stanicu</button><p id="stations" class="muted"></p></form>
-    </section>
-    <section data-page="tracks" hidden>
-      <form class="card grid" data-op="track"><h3>Nová koľaj</h3>
-        <input placeholder="napr. 1, 3V, 3S, 4A" required pattern="([0-9]|[1-5][0-9]|60)[A-Za-z]{0,2}"><button>Vytvoriť koľaj</button></form>
-      <p class="muted">Číslo 0–60, za ním najviac dve písmená (V východ, S stred, Z západ, J juh, A, B…).</p>
-      <div id="tracks" class="chips"></div>
-    </section>
-    <section data-page="designs" hidden>
-      <div id="designs"></div>
-    </section>
-  </div>
-</main>
-<footer>Made by <a href="https://x4yl0n.vercel.app" rel="noopener">X4yl0n</a></footer>
-<script src="/app.js"></script>
-</body></html>
+<title>RailCatenary Central</title><link rel="stylesheet" href="/style.css"></head>
+<body><div id="root"></div>
+<script src="/app.js"></script></body></html>

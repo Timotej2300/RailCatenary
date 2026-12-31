@@ -4,7 +4,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VERSION: 0.0.19-ALPHA
+      VERSION: 0.0.20-ALPHA
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -16,6 +16,7 @@ jobs:
       - run: git clone -q --depth 1 --branch v3.0.1 https://github.com/luaj/luaj /tmp/luaj
       - run: JAVA_HOME="$JAVA_HOME_8_X64" LANG=C.UTF-8 LUAJ=/tmp/luaj sh test-core.sh
       - run: cd studio && python3 test_studio.py && node test_rccs.js
+      - run: cd web && node test.js
       - run: cd web && (node dev.js & sleep 2) && cd .. && RC_WEB_URL=http://127.0.0.1:3000 JAVA_HOME="$JAVA_HOME_8_X64" LANG=C.UTF-8 LUAJ=/tmp/luaj sh test-core.sh
       - run: chmod +x gradlew && ./gradlew build
       - uses: actions/upload-artifact@v4

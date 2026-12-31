@@ -12,6 +12,17 @@ public class CoreTests {
         if (!ok) throw new AssertionError(what);
     }
 
+    static String webCall(String url, String body, String cookie) throws Exception {
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url + "/api/app").openConnection();
+        c.setDoOutput(true);
+        c.setRequestProperty("Content-Type", "application/json");
+        c.setRequestProperty("Cookie", cookie);
+        c.getOutputStream().write(body.getBytes("UTF-8"));
+        check(c.getResponseCode() == 200, "web " + body);
+        String set = c.getHeaderField("Set-Cookie");
+        return set == null ? "" : set.split(";")[0];
+    }
+
     static void write(File f, String s) throws Exception {
         FileOutputStream o = new FileOutputStream(f);
         o.write(s.getBytes("UTF-8"));
@@ -174,13 +185,11 @@ public class CoreTests {
             String code = WebSync.newCode(), secret = WebSync.newSecret();
             java.util.List<String> none2 = new java.util.ArrayList<String>();
             check(WebSync.post(url, code, secret, web.save(), none2).isEmpty(), "first sync");
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url + "/api/command")
-                .openConnection();
-            c.setDoOutput(true);
-            c.setRequestProperty("Content-Type", "application/json");
-            c.getOutputStream().write(("{\"code\":\"" + code + "\",\"command\":[\"delay\",\"8\",\"5\"]}")
-                .getBytes("UTF-8"));
-            check(c.getResponseCode() == 200, "web command");
+            // Owner sa prihlasi, prepoji kod a posle prikaz (iba proti cistemu web/dev.js)
+            String cookie = webCall(url, "{\"action\":\"setup\",\"key\":\"dev-setup-key\",\"nickname\":\"test\","
+                + "\"email\":\"t@x.sk\",\"password\":\"dlheheslo123\"}", "");
+            webCall(url, "{\"action\":\"link\",\"code\":\"" + code + "\"}", cookie);
+            webCall(url, "{\"action\":\"command\",\"command\":[\"delay\",\"8\",\"5\"]}", cookie);
             java.util.List<String> got = WebSync.post(url, code, secret, null, none2);
             check(got.size() == 1 && web.execute(0, got.get(0).split("\t", -1)).startsWith("Meskanie"), "roundtrip");
             boolean refused = false;

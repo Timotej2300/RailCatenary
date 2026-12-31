@@ -1,13 +1,18 @@
-# RailCatenary web
-## Nasadenie na Vercel
-1. vercel.com → Add New → Project → import repozitára, **Root Directory: web**.
-2. V projekte: Storage / Marketplace → Upstash Redis (free) a prepoj s projektom. Vzniknú premenné
-   `KV_REST_API_URL` a `KV_REST_API_TOKEN`. Potom Redeploy.
-3. Meno projektu `railcatenary` dá adresu railcatenary.vercel.app (ak je voľné). Inú adresu zapíš
-   v `config/railcatenary.cfg` do `web.url`.
+# RailCatenary Central
+## Vercel (Root Directory: web)
+Premenné: `KV_REST_API_URL`, `KV_REST_API_TOKEN` (Upstash Redis) a **`OWNER_SETUP_KEY`** (dlhý náhodný reťazec,
+potrebný na vytvorenie prvého účtu Owner). Po pridaní premenných daj Redeploy.
+Voliteľne e-maily cez Resend: `RESEND_API_KEY`, `MAIL_FROM` (overená doména). Iná adresa webu: `APP_URL`.
+Bez e-mailu aplikácia zobrazí jednorazový odkaz, ktorý pošleš používateľovi sám.
 
-## Lokálne
-`node dev.js` (Node 20+), v configu hry `web.url = http://127.0.0.1:3000`.
+## Oprávnenia (kontroluje server, `lib/auth.js`)
+Owner: všetko. Admin: všetko okrem správy účtov Owner/Admin. Dispečer: operácie s vlakmi.
+Výpravca: operácie, priraďovanie, koľaje. Priraďovač: vytváranie a priraďovanie.
+Rušňovodič, Technik, Stavbár: zatiaľ iba prehľad a služby.
 
-Mod vyžaduje Javu 8 update 101 alebo novšiu, staršia nedôveruje certifikátu webu.
-Free databáza má mesačný limit príkazov; pri dlhom behu servera zvýš `web.seconds`.
+## Skúšanie
+`node dev.js` (inštalačný kľúč `dev-setup-key`, dáta iba v pamäti), `node test.js`.
+
+## Ešte chýba
+Editor máp, senzory a traťové úseky, staničná a traťová mapa, jazdy rušňovodičov, napájanie,
+poruchy, stavebné úlohy.

@@ -30,8 +30,12 @@ function reply(res, status, body, type = "application/json; charset=utf-8") {
 }
 
 // spolocna kostra: iba POST s JSON telom
-const handler = fn => async (req, res) => {
+const post = fn => async (req, res) => {
   if (req.method !== "POST") return reply(res, 405, {error: "Iba POST."});
+  // cudzia stranka nevie poslat application/json bez povolenia prehliadaca
+  if (!String(req.headers["content-type"] || "").startsWith("application/json")) {
+    return reply(res, 415, {error: "Očakávam JSON."});
+  }
   try {
     let body = req.body;
     if (body === undefined) {
@@ -43,16 +47,11 @@ const handler = fn => async (req, res) => {
       body = JSON.parse(raw || "{}");
     }
     if (typeof body === "string") body = JSON.parse(body);
-    // cudzia stranka nevie poslat application/json bez povolenia prehliadaca
-    if (!String(req.headers["content-type"] || "").startsWith("application/json")) {
-      return reply(res, 415, {error: "Očakávam JSON."});
-    }
-    if (!body || !CODE.test(body.code)) return reply(res, 400, {error: "Kód má tvar RC-XXXX-XXXX."});
-    await fn(body, req, res);
+    await fn(body || {}, req, res);
   } catch (e) {
     console.error(e);
-    reply(res, 500, {error: e instanceof SyntaxError ? "Chybné dáta." : "Chyba servera."});
+    reply(res, 500, {error: e instanceof SyntaxError ? "Chybné dáta." : "Chyba servera: " + (/databáza/.test(e.message) ? e.message : "skúste znova.")});
   }
 };
 
-module.exports = {redis, limited, reply, handler};
+module.exports = {redis, limited, reply, post, CODE};
