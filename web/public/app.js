@@ -30,7 +30,7 @@ const send = (...command) => attempt(async () => {
 })();
 
 // vlastne ciarove ikony 24x24
-const ICONS = {overview: "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z", dispatch: "M7 3h10v13H7zM7 9h10M9 20l-2 2M15 20l2 2M9 13h.1M15 13h.1",
+const ICONS = {map: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14", overview: "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z", dispatch: "M7 3h10v13H7zM7 9h10M9 20l-2 2M15 20l2 2M9 13h.1M15 13h.1",
   tracks: "M8 2L5 22M16 2l3 20M7 7h10M6 12h12M6 17h12", designs: "M3 5h18v12H3zM8 21h8M6 9h9M6 13h12",
   users: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-9 14-9 14 0M17 4a4 4 0 010 7M18 15c3 1 4 3 4 6", connection: "M9 8V3M15 8V3M7 8h10v4a5 5 0 01-10 0zM12 17v5",
   audit: "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5", profile: "M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-10 16-10 16 0", out: "M14 4H4v16h10M10 12h11M18 8l4 4-4 4"};
@@ -57,7 +57,7 @@ function authScreen(title, fields, label, submit) {
 const footer = () => add(el("footer", "Made by "), el("a", "X4yl0n", {href: "https://x4yl0n.vercel.app", rel: "noopener"}));
 
 // ===== kostra
-const PAGES = [["overview", "Prehľad", null], ["dispatch", "Dispečing", "view"], ["tracks", "Koľaje", "tracks"], ["designs", "Dizajny tabúľ", "designs"],
+const PAGES = [["overview", "Prehľad", null], ["dispatch", "Dispečing", "view"], ["tracks", "Koľaje", "tracks"], ["map", "Mapa trate", "view"], ["designs", "Dizajny tabúľ", "designs"],
   ["users", "Používatelia", "users"], ["connection", "Minecraft server", "connections"], ["audit", "Záznam operácií", "audit"], ["profile", "Môj profil", null]];
 
 function shell() {
@@ -92,7 +92,14 @@ async function refresh() {
   } catch (e) { lamp("lampDb", false, "Chyba spojenia"); say(e.message); }
   timer = setTimeout(refresh, 10000);
 }
-function show(id) { page = id; draw(); }
+// neulozena mapa sa nezahodi bez opytania
+const confirmLeave = () => {
+  if (!window.mapEditor.dirty?.()) return true;
+  if (!confirm("Mapa má neuložené zmeny. Zahodiť ich?")) return false;
+  window.mapEditor.discard();
+  return true;
+};
+function show(id) { if (id !== page && !confirmLeave()) return; page = id; draw(); }
 function draw() {
   document.querySelectorAll("nav [data-page]").forEach(b => b.toggleAttribute("aria-current", b.dataset.page === page));
   const head = add(el("div", "", {className: "head"}), el("h2", PAGES.find(p => p[0] === page)[1]));
@@ -163,6 +170,7 @@ const VIEWS = {
       table(["Koľaj", ""], tracks.map(t => [t, button("Zmazať", () => confirm("Zmazať koľaj " + t + "?") && send("deltrack", t), "danger")])));
   },
   async designs(host) { designEditors(host); },
+  async map(host) { await mapEditor(host, {api, say, confirmLeave, canEdit: can("maps")}); },
   async users(host) {
     const {users} = await api("users");
     const roles = Object.entries(ROLE_NAMES).filter(([r]) => r !== "OWNER" && (me.role === "OWNER" || r !== "ADMIN"));

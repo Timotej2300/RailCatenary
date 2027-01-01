@@ -6,7 +6,7 @@ Voliteľne e-maily cez Resend: `RESEND_API_KEY`, `MAIL_FROM` (overená doména).
 Bez e-mailu aplikácia zobrazí jednorazový odkaz, ktorý pošleš používateľovi sám.
 
 ## Oprávnenia (kontroluje server, `lib/auth.js`)
-Owner: všetko. Admin: všetko okrem správy účtov Owner/Admin. Dispečer: operácie s vlakmi.
+Owner: všetko. Admin: všetko okrem správy účtov Owner/Admin. Dispečer: operácie s vlakmi. Mapy upravuje Owner, Admin a Technik, ostatní ich vidia.
 Výpravca: operácie, priraďovanie, koľaje. Priraďovač: vytváranie a priraďovanie.
 Rušňovodič, Technik, Stavbár: zatiaľ iba prehľad a služby.
 
@@ -14,5 +14,5 @@ Rušňovodič, Technik, Stavbár: zatiaľ iba prehľad a služby.
 `node dev.js` (inštalačný kľúč `dev-setup-key`, dáta iba v pamäti), `node test.js`.
 
 ## Ešte chýba
-Editor máp, senzory a traťové úseky, staničná a traťová mapa, jazdy rušňovodičov, napájanie,
+Živý stav na mape, senzory v hre a traťové úseky, staničná a traťová mapa, jazdy rušňovodičov, napájanie,
 poruchy, stavebné úlohy.

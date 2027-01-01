@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const {redis, limited, reply, post} = require("../lib/store");
 const A = require("../lib/auth");
 const {sendLink} = require("../lib/mail");
+const maps = require("../lib/maps");
 
 const CODE = /^RC-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
 const ONLINE_MS = 90000;
@@ -193,6 +194,14 @@ const PRIVATE = {
     if (!A.canManage(me, user.role)) fail(403, "Tento účet môže spravovať iba Owner.");
     await A.audit(me, "obnova hesla", user.id);
     return invite(user);
+  }],
+  mapList: ["view", async () => maps.list()],
+  mapLoad: ["view", async body => ({map: await maps.load(String(body.id))})],
+  mapVersions: ["view", async body => maps.versions(String(body.id))],
+  mapSave: ["maps", async (body, req, res, me) => {
+    const saved = await maps.save(body, me);
+    await A.audit(me, "mapa", `${saved.map.name} v${saved.map.version}`);
+    return saved;
   }],
   audit: ["audit", async () => ({entries: (await redis("LRANGE", "audit", 0, 199)).map(JSON.parse)})],
 };

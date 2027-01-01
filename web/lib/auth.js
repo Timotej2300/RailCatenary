@@ -5,7 +5,7 @@ const {redis} = require("./store");
 const scrypt = promisify(crypto.scrypt);
 
 const ROLES = ["OWNER", "ADMIN", "DISPECER", "VYPRAVCA", "RUSNOVODIC", "PRIRADOVAC", "TECHNIK", "STAVBAR"];
-const ALL = ["users", "connections", "audit", "view", "create", "operate", "assign", "tracks", "designs"];
+const ALL = ["users", "connections", "audit", "view", "create", "operate", "assign", "tracks", "designs", "maps"];
 const PERMS = {
   OWNER: ALL,
   ADMIN: ALL, // nemoze spravovat OWNER a ADMIN ucty, pozri canManage
@@ -13,7 +13,7 @@ const PERMS = {
   VYPRAVCA: ["view", "operate", "assign", "tracks"],
   RUSNOVODIC: ["view"],
   PRIRADOVAC: ["view", "create", "assign"],
-  TECHNIK: ["view"],
+  TECHNIK: ["view", "maps"],
   STAVBAR: ["view"],
 };
 const canManage = (actor, role) => actor.role === "OWNER" || (actor.role === "ADMIN" && role !== "OWNER" && role !== "ADMIN");

@@ -47,6 +47,23 @@ const sync = (code, extra) => call({code, secret: "s".repeat(32), results: [], .
   assert.equal((await call({action: "command", command: ["constructor"]}, d)).status, 400);
   assert.equal((await sync(code, {unchanged: true})).data, "ready\t1");
 
+  const project = {name: "Košice", world: "survival", elements: [{id: 1, type: "sensor", x: 0, y: 0, code: "SEN-KE-001"}]};
+  assert.equal((await call({action: "mapSave", project}, d)).status, 403, "dispecer needituje mapy");
+  const saved = (await call({action: "mapSave", project}, o)).data.map;
+  assert.equal(saved.version, 1);
+  assert.equal((await call({action: "mapList"}, d)).data.maps.length, 1);
+  assert.equal((await call({action: "mapSave", id: saved.id, version: 1, project}, o)).data.map.version, 2);
+  assert.equal((await call({action: "mapSave", id: saved.id, version: 1, project}, o)).status, 409, "stara verzia");
+  assert.equal((await call({action: "mapVersions", id: saved.id}, o)).data.versions.length, 2);
+  const bad = extra => call({action: "mapSave", project: {...project, elements: extra}}, o);
+  assert.equal((await bad([{id: 1, type: "signal", x: 0, y: 0}])).status, 400, "ziadne navestidla");
+  assert.equal((await bad([project.elements[0], {...project.elements[0], id: 2}])).status, 400, "duplicitny kod");
+  assert.equal((await bad([{id: 1, type: "track", x: 0, y: 0}])).status, 400, "ciara bez konca");
+  const M = require("./public/mapmodel");
+  assert.equal(M.nextCode(project.elements, "SEN", "KE"), "SEN-KE-002");
+  const h = M.history([1]); h.push([2]);
+  assert.deepEqual([h.undo(), h.redo()], [[1], [2]]);
+
   assert.equal((await call({action: "shift", start: true}, d)).status, 200);
   assert.equal((await call({action: "shift", start: false}, d)).status, 200);
   assert.equal((await call({action: "userUpdate", id: dispatcher.data.user.id, active: false}, admin)).status, 200);
